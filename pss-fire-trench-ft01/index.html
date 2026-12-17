@@ -366,6 +366,7 @@ function showConcretePick(c) {
 }
 
 function fittingScale(w,h,transform) {
+ /*spin-scale-1217*/if(mode==='iso'){const c=Math.cos(-.42),s=Math.sin(-.42),cp=Math.cos(.56),sp=Math.sin(.56);transform=([x,y,z])=>[c*x-s*y,-cp*z-sp*(s*x+c*y),0];}
  const all = [];
  const [xmin,xmax]=boxBounds[0];
  for(const x of [xmin,xmax]) for(const y of [0,depth]) for(const z of [-1400,0])

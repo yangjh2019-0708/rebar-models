@@ -305,6 +305,7 @@ const sectionX = 1150;
 const sectionY = 23920;
 
 function fittingScale(w,h,transform) {
+ /*spin-scale-1217*/if(mode==='iso'){const c=Math.cos(-.42),s=Math.sin(-.42),cp=Math.cos(.56),sp=Math.sin(.56);transform=([x,y,z])=>[c*x-s*y,-cp*z-sp*(s*x+c*y),0];}
  const all = [];
  for(const x of boxBounds[0]) for(const y of boxBounds[1]) for(const z of boxBounds[2])
   all.push(transform([x,y,z]));
