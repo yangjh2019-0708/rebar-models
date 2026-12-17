@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BESS Auxiliary Transformer Foundation · Rev.02</title>
+<link rel="stylesheet" href="concrete.css"><style>.model-resources{display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap;margin-top:4px}.resource-link{font:600 13px/1.5 system-ui;color:#a9ddff;text-underline-offset:3px}.res-zh,html:lang(zh) .res-en{display:none}html:lang(zh) .res-zh{display:inline}.model-resources a:focus-visible{outline:2px solid white}@media(max-width:700px){header{height:auto}.model-resources{gap:2px 12px}.model-resources a{min-height:26px;display:inline-flex;align-items:center}}</style></head>
+<body>
+<header>
+ <div><h1><span data-t="title"></span> <span id="modelVersion" style="font-size:.65em;font-weight:500;color:#acbed0">Rev.02</span></h1><p><span data-cn="结构图" data-en="Structural drawing">Structural drawing</span> <a class="drawing-link" href="https://drive.google.com/file/d/15OdPfb2KsYnmdzcR7wtS-3cmB8w5K5iQ/view?usp=drivesdk" target="_blank" rel="noopener">MPD0003-HDEC-BES-CS-GAD-0008 Rev.02 ↗</a> · <span data-cn="单位 mm" data-en="Units: mm">Units: mm</span></p><nav class="model-resources" aria-label="PDF / Excel"><a class="resource-link" href="structure.pdf" target="_blank" rel="noopener"><span class="res-en">Drawing PDF</span><span class="res-zh">结构图 PDF</span></a><a class="resource-link" href="Aux-Type-2-BBS.pdf" target="_blank" rel="noopener"><span class="res-en">BBS PDF</span><span class="res-zh">料表 PDF</span></a><a class="resource-link" href="Aux-Type-2-BBS.xlsx" download><span class="res-en">Download BBS Excel</span><span class="res-zh">下载 Excel 料表</span></a></nav></div>
+ <label for="language" id="languageLabel" data-cn="语言切换" data-en="Language">Language</label>
+ <select autocomplete="off" id="language" aria-label="界面语言 / Interface language"><option value="zh">中文</option><option value="en" selected>English</option></select>
+ <select id="foundationType" aria-label="Foundation type"><option value="1">Type 1</option><option value="2">Type 2</option><option value="3">Type 3</option></select>
+</header>
+<main>
+ <section class="scene" aria-label="Interactive 3D model" id="scene" data-aria-label-cn="可旋转三维模型" data-aria-label-en="Interactive 3D model">
+  <div class="model-viewport"><canvas id="view" tabindex="0" aria-label="3D foundation model / 三维基础模型"></canvas>
+  <div id="selectionCount" class="selection-count" role="group" hidden></div>
+  <div class="status"><b id="sceneLabel"></b><strong id="dgReviewBadge"> · Rev.02</strong><span class="view-instructions" data-cn="左键拖动框选 · 中键拖动平移 · Shift + 中键在三维中旋转 · 滚轮以指针为中心缩放" data-en="Left-drag to box select · Middle-drag to pan · Shift + middle-drag to orbit in 3D · Scroll to zoom at the pointer">Left-drag to box select · Middle-drag to pan · Shift + middle-drag to orbit in 3D · Scroll to zoom at the pointer</span></div>
+  <div class="toolbar">
+   <div class="view-controls" id="viewControls">
+   <button data-view="iso" aria-pressed="true" data-cn="轴测" data-en="Isometric">Isometric</button><button data-view="top" data-cn="俯视" data-en="Plan">Plan</button>
+   <button data-view="a" data-cn="纵向剖面" data-en="Longitudinal section">Longitudinal section</button><button data-view="b" data-cn="横向剖面" data-en="Transverse section">Transverse section</button>
+   <select id="direction" aria-label="View direction" data-aria-label-cn="方向视图" data-aria-label-en="View direction"><option value="iso" data-cn="方向视图" data-en="View direction">View direction</option><option value="front" data-cn="前视 · 沿 +Y" data-en="Front · Along +Y">Front · Along +Y</option><option value="back" data-cn="后视 · 沿 −Y" data-en="Rear · Along −Y">Rear · Along −Y</option><option value="left" data-cn="左视 · 沿 +X" data-en="Left · Along +X">Left · Along +X</option><option value="right" data-cn="右视 · 沿 −X" data-en="Right · Along −X">Right · Along −X</option><option value="top" data-cn="俯视 · 沿 −Z" data-en="Plan · Along −Z">Plan · Along −Z</option><option value="bottom" data-cn="仰视 · 沿 +Z" data-en="Underside · Along +Z">Underside · Along +Z</option></select><button id="zoomOut" class="zoom-button" aria-label="Zoom out" data-aria-label-cn="缩小" data-aria-label-en="Zoom out">−</button><button id="zoomIn" class="zoom-button" aria-label="Zoom in" data-aria-label-cn="放大" data-aria-label-en="Zoom in">+</button><button id="reset" data-cn="复位" data-en="Reset">Reset</button><a class="bbs-link" href="Aux-Type-2-BBS.pdf" target="_blank" rel="noopener"><span class="res-en">View BBS PDF</span><span class="res-zh">查看 BBS PDF</span></a>
+   </div>
+   <div class="measure-tools" id="measureTools">   <select id="measureMode" aria-label="Planar measurement" disabled title="Switch to a section or orthographic view." data-aria-label-cn="平面测量" data-aria-label-en="Planar measurement" data-title-cn="请先切换到剖面或正投影视图" data-title-en="Switch to a section or orthographic view."><option value="" data-cn="测量 · 关闭" data-en="Measure · Off">Measure · Off</option><option value="linear" data-cn="线性距离" data-en="Linear distance">Linear distance</option><option value="aligned" data-cn="对齐距离" data-en="Aligned distance">Aligned distance</option><option value="angle" data-cn="角度" data-en="Angle">Angle</option></select><button id="measureClear" data-cn="清除测量" data-en="Clear measurement">Clear measurement</button>
+   <button id="finishMeasure" class="touch-finish" type="button" data-cn="完成" data-en="Done">Done</button>
+   <output id="measureResult" aria-live="polite" style="background:#18283b;color:#ffe27a;padding:5px 8px;border-radius:6px"></output>
+   </div>
+  </div>
+  <div id="framePanel" class="frame-panel" hidden>
+   <div class="frame-actions" role="group" aria-label="Box selection mode" data-aria-label-cn="框选方式" data-aria-label-en="Box selection mode">
+    <button type="button" data-frame-mode="replace" aria-pressed="true" data-cn="新选" data-en="Replace">Replace</button>
+    <button type="button" data-frame-mode="add" aria-pressed="false" data-cn="加选" data-en="Add">Add</button>
+    <button type="button" data-frame-mode="remove" aria-pressed="false" data-cn="减选" data-en="Remove">Remove</button>
+    <button type="button" id="finishFrame" data-cn="完成" data-en="Done">Done</button>
+   </div>
+   <p data-cn="单指拖框。向右只选框内，向左包含相交。" data-en="Drag with one finger. Rightward selects enclosed members, leftward includes crossing members.">Drag with one finger. Rightward selects enclosed members, leftward includes crossing members.</p>
+  </div>
+  <div id="message" role="status"></div><span id="scaleLabel"></span></div>
+  <nav class="touch-dock" aria-label="Model tools" data-aria-label-cn="模型工具" data-aria-label-en="Model tools">
+   <button id="openViews" type="button" aria-controls="viewControls" aria-expanded="false" data-cn="视图" data-en="Views">Views</button>
+   <button id="openLayers" type="button" aria-controls="reviewSidebar" aria-expanded="false" data-cn="图层" data-en="Layers">Layers</button>
+   <button id="openFrame" type="button" aria-controls="framePanel" aria-expanded="false" data-cn="框选" data-en="Box select">Box select</button>
+   <button id="openMeasure" type="button" aria-controls="measureTools" aria-expanded="false" data-cn="测量" data-en="Measure">Measure</button>
+  </nav>
+ </section>
+ <aside id="reviewSidebar" aria-label="Layers" data-aria-label-cn="显示图层" data-aria-label-en="Layers">
+  <button id="closeLayers" class="drawer-close" type="button" data-cn="收起" data-en="Collapse">Collapse</button>
+  <h2 data-cn="显示图层" data-en="Layers">Layers</h2>
+  <label style="display:block;padding:12px 0;margin-bottom:10px;border-bottom:1px solid #425363"><input id="fixedConcrete" type="checkbox" checked> <span data-cn="混凝土轮廓" data-en="Concrete outline">Concrete outline</span></label><div class="layer-actions"><button type="button" id="layersAll" data-cn="全选" data-en="Select all">Select all</button><button type="button" id="layersNone" data-cn="反选（全不选）" data-en="Clear all">Clear all</button></div>
+  <div class="layers" id="layers"></div>
+  <div class="section"><h2 data-en="Members" data-cn="构件">Members</h2><select id="variant" aria-label="Member / 构件"></select> <button id="clearSelection" data-cn="取消选择 · Esc" data-en="Clear selection · Esc">Clear selection · Esc</button> <button id="restoreHidden" disabled data-cn="恢复隐藏构件" data-en="Restore hidden members">Restore hidden members</button><p class="note" data-cn="点击混凝土边线或表面可选中整个构件。" data-en="Pick a concrete edge or face to select the member."></p><label for="focusMode" data-cn="显示方式" data-en="Display mode">Display mode</label>
+   <select id="focusMode" style="width:100%"><option value="dim" data-cn="高亮选中，其他变灰" data-en="Highlight selection, dim others">Highlight selection, dim others</option><option value="only" data-cn="只显示选中" data-en="Selection only">Selection only</option></select>
+   </div>
+
+  <div class="section">
+   <h2 data-cn="自定义剖切 · mm" data-en="Custom section · mm">Custom section · mm</h2>
+   <label><input type="checkbox" id="cutEnabled"><span data-cn="启用剖切" data-en="Enable section">Enable section</span></label>
+   <div class="controls">
+    <label><span data-cn="法向轴" data-en="Normal axis">Normal axis</span><select id="cutAxis"><option value="0" data-cn="X · 横剖" data-en="X · Transverse">X · Transverse</option><option value="1" selected data-cn="Y · 纵剖" data-en="Y · Longitudinal">Y · Longitudinal</option><option value="2" data-cn="Z · 水平剖" data-en="Z · Horizontal">Z · Horizontal</option></select></label>
+    <label><span data-cn="显示范围" data-en="Section extent">Section extent</span><select id="cutSide"><option value="slice" data-cn="薄层剖切" data-en="Slice">Slice</option><option value="less" data-cn="保留 ≤ 位置" data-en="Keep ≤ position">Keep ≤ position</option><option value="more" data-cn="保留 ≥ 位置" data-en="Keep ≥ position">Keep ≥ position</option></select></label>
+    <label><span data-cn="位置" data-en="Position">Position</span><input id="cutPosition" type="number" value="1050" step="10"></label>
+    <label><span data-cn="薄层厚度" data-en="Slice thickness">Slice thickness</span><input id="cutThickness" type="number" value="150" min="0" max="35000" step="10"></label>
+   </div>
+   <input id="cutSlider" type="range" min="0" max="3050" value="1050" step="1" aria-label="Section position" data-aria-label-cn="剖切位置" data-aria-label-en="Section position">
+   <button id="cutFace" data-cn="正对剖面" data-en="Face section">Face section</button><button id="cutClear" data-cn="取消剖切" data-en="Clear section">Clear section</button>
+   <label><span data-cn="剖切图名称" data-en="Section name">Section name</span><input id="cutName" type="text" maxlength="40" placeholder="Grid / 轴线"></label>
+   <button id="cutSave" data-cn="新增剖切图" data-en="Save section">Save section</button>
+   <select id="savedCuts" aria-label="Saved sections" data-aria-label-cn="已保存剖切图" data-aria-label-en="Saved sections"><option value="" data-cn="选择已保存剖切图" data-en="Select a saved section">Select a saved section</option></select><button id="cutDelete" data-cn="删除" data-en="Delete">Delete</button>
+   <p class="note" id="cutInfo" data-cn="剖切位置以模型原点计；剖切图仅在本次打开期间保留。可显示薄层内的混凝土或保留指定一侧。" data-en="Section coordinates are relative to the model origin. Sections exist only while this page is open. Show a concrete slice or retain one side of the plane.">Section coordinates are relative to the model origin. Sections exist only while this page is open. Show a concrete slice or retain one side of the plane.</p>
+  </div>
+  <section class="section"><p class="note" data-cn="本模型显示结构混凝土，配筋请查阅本型号原始 BBS。" data-en="This view shows structural concrete. See the source BBS for reinforcement."></p></section><div class="section detail" id="picked" aria-live="polite"></div>
+  <details class="section"><summary data-cn="操作说明" data-en="Controls">Controls</summary><p id="help" class="note"></p></details></aside>
+</main>
+<div id="barContextMenu" hidden role="menu" aria-label="Member actions" data-aria-label-cn="构件操作" data-aria-label-en="Member actions"><strong id="contextMark"></strong><button id="hideBarGroup" role="menuitem" data-cn="隐藏所选构件" data-en="Hide selected">Hide selected</button><label><span data-cn="修改颜色" data-en="Change color">Change color</span><input id="barColor" type="color" aria-label="Member colour" data-aria-label-cn="构件颜色" data-aria-label-en="Member colour"></label><button id="resetBarColor" role="menuitem" data-cn="恢复默认颜色" data-en="Restore default color">Restore default color</button></div>
+<script src="geometry.js" defer></script><script src="concrete-viewer.js" defer></script></body></html>
