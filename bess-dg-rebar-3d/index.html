@@ -1,0 +1,2257 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BESS 柴发基础 · 钢筋三维模型</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1522;--panel:#142133;--line:#2b3b50;--muted:#acbed0;--text:#f2f7ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+header{padding:16px 22px;background:#101c2b;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:22px;margin:0}header p{margin:4px 0 0;color:var(--muted);font-size:12px}button,select{font:inherit;color:var(--text);background:#1b2b40;border:1px solid #3b4f68;border-radius:6px;padding:6px 10px;cursor:pointer}
+button:hover,select:hover,button[aria-pressed=true]{border-color:#81d7fa;background:#254056}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #81d7fa}
+main{display:grid;grid-template-columns:minmax(0,1fr) 296px;min-height:calc(100dvh - 80px)}.scene{position:relative;min-height:560px;overflow:hidden;background:radial-gradient(ellipse at 52% 42%,#1c3046,#0b1421 77%)}
+canvas{width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}@media(pointer:fine){canvas,canvas:active{cursor:default}canvas[data-gesture="frame"]{cursor:crosshair}canvas[data-gesture="pan"],canvas[data-gesture="orbit"]{cursor:grabbing}}
+.toolbar{position:absolute;top:13px;left:13px;right:13px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}.toolbar>*{pointer-events:auto}.zoom-button{min-width:42px;min-height:40px;font-weight:700}@media(pointer:coarse){.toolbar button{min-height:44px}}
+.status{position:absolute;bottom:15px;left:15px;right:15px;color:var(--muted);font-size:12px;pointer-events:none}.status b{color:var(--text)}
+aside{background:var(--panel);border-left:1px solid var(--line);padding:15px 16px;overflow:auto}h2{font-size:14px;margin:0 0 10px}
+.layer-actions{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.layer-actions button{margin:0}.layers{display:grid;gap:5px}.layer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px}.layer label{display:flex;align-items:center;gap:7px;min-height:33px}.swatch{width:10px;height:10px;border-radius:3px}.solo{font-size:11px;padding:3px 7px}.section{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.note{color:var(--muted);font-size:12px;margin:6px 0 0}.important{color:#ffc88e}.detail{min-height:42px}.detail strong{display:block;color:var(--text)}#explode{width:100%;accent-color:#7ed7f7}summary{cursor:pointer;font-weight:600}ul{padding-left:17px}.source{font-size:11px;color:var(--muted);margin-top:14px}
+
+
+input[type=number],input[type=text]{width:100%;background:#0c1522;color:#f2f7ff;border:1px solid #3b4f68;border-radius:5px;padding:6px;font:inherit}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:7px}.controls label{font-size:12px}#cutSlider{width:100%}#auditList{max-height:380px;overflow:auto}.audit-row{border-bottom:1px solid #2b3b50;padding:8px 0;font-size:12px}.audit-row button{font-size:12px;padding:3px 7px}.badge{color:#ffc88e}.section select{max-width:100%}
+html{height:100%;overflow:hidden}
+body{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+main{min-height:0;height:100%;overflow:hidden}
+.scene{min-height:0;height:100%;min-width:0}
+aside{min-height:0;height:100%;overflow-y:auto;overscroll-behavior:contain}
+/* Prevent accidental text highlighting while manipulating the model. */
+html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.selection-count{position:absolute;left:16px;bottom:76px;z-index:1;padding:9px 14px;border:1px solid #67bdd9;border-radius:8px;background:#101c2b;color:#f2f7ff;font-size:16px;font-weight:700;pointer-events:none}
+.selection-count{width:max-content;max-width:min(284px,calc(100% - 32px))}
+.selection-count svg{display:block;width:min(252px,65vw);height:auto;margin-top:5px}
+.selection-count small{display:block;font-size:12px;font-weight:400;color:#c8d8e8}
+.measure-tools{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.measure-tools output{max-width:300px}.measure-tools output:empty{display:none}.measure-tools :disabled{opacity:.4;cursor:not-allowed}
+.bbs-link{background:#21364c;color:#f3f7ff;padding:8px 12px;border-radius:6px;text-decoration:none;align-self:center}
+.drawing-link{color:#9ed9ff;text-underline-offset:3px}
+#barContextMenu{position:fixed;z-index:1000;background:#142337;color:#f2f7ff;border:1px solid #45617c;border-radius:8px;padding:8px;min-width:180px;box-shadow:0 6px 24px #0008}#barContextMenu[hidden]{display:none}#barContextMenu button,#barContextMenu label{display:block;width:100%;margin:4px 0;text-align:left}#barContextMenu input{vertical-align:middle;width:48px;height:28px;margin-left:12px}
+.model-viewport,.view-controls{display:contents}
+.touch-dock,.drawer-close,.selection-toggle,.selection-clear,.touch-finish{display:none}
+[hidden]{display:none!important}
+.frame-panel{position:absolute;bottom:0;left:0;right:0;z-index:4;background:#142133;padding:8px 12px;border-top:1px solid var(--line)}
+.frame-actions{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.frame-actions button:last-child{margin-left:auto}
+.frame-panel p{margin:4px 0 0;color:var(--muted);font-size:12px}
+@media(max-width:1050px),(any-pointer:coarse){
+ .scene{display:flex;flex-direction:column}
+ .model-viewport{display:block;position:relative;flex:1;min-height:0;overflow:hidden}
+ .touch-dock{display:flex;justify-content:center;gap:5px;padding:5px max(8px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:#101c2b;border-top:1px solid var(--line);z-index:5}
+ .touch-dock button,.frame-actions button{min-height:44px}
+ .selection-count{left:8px;right:auto;bottom:26px;width:max-content;max-width:calc(100% - 16px);padding:0 6px 0 9px;font-size:13px}
+ .selection-main,.selection-actions{display:flex;align-items:center;gap:5px;min-height:44px}
+ .selection-summary{min-width:0;overflow-wrap:anywhere}
+ .selection-toggle,.selection-clear{display:block;flex:none;min-height:40px;padding:4px 7px;pointer-events:auto;font-size:12px}
+ .selection-count:not(.is-expanded) .selection-shape{display:none}
+ .selection-count.is-expanded .selection-shape{max-height:min(27dvh,180px);overflow:auto;pointer-events:auto;padding-bottom:8px}
+ .selection-count svg{margin-inline:auto}
+ .scene[data-panel="frame"] .selection-count{bottom:96px}
+ .scene[data-measuring="true"] .selection-count{visibility:hidden}
+ .status{bottom:5px;left:9px;right:9px}
+ .view-instructions{display:none}
+ .scene[data-measuring="true"] .touch-finish{display:block}
+}
+@media(min-width:1051px){
+ #openViews,#openLayers{display:none}
+}
+@media(max-width:1050px){
+ main{display:block;position:relative}
+ .toolbar{position:absolute;inset:auto 0 0;max-height:100%;z-index:4;display:block;pointer-events:none}
+ .view-controls,.measure-tools{display:none;margin:0;background:#142133;padding:8px;border-top:1px solid var(--line);gap:5px;justify-content:flex-start;align-items:center}
+ .scene[data-panel="views"] .view-controls,.scene[data-panel="measure"] .measure-tools,.scene[data-measuring="true"] .measure-tools{display:flex;flex-wrap:wrap}
+ .scene[data-panel="views"] .measure-tools{display:none}
+ .toolbar button,.toolbar select,.toolbar .bbs-link{min-height:44px;font-size:13px}
+ .view-controls,.measure-tools,.frame-panel{max-height:min(65dvh,100%);overflow:auto;overscroll-behavior:contain}
+ .toolbar .bbs-link{display:inline-flex;align-items:center}
+ .measure-tools output{max-width:none}
+ .scene[data-measuring="true"]:not([data-panel="measure"]) .measure-tools select{display:none}
+ .scene[data-panel="views"] .selection-count{visibility:hidden}
+ .touch-dock button{flex:1 1 0;max-width:190px;padding-inline:4px;font-size:13px}
+ #reviewSidebar{position:absolute;inset:0 0 0 auto;z-index:8;width:min(360px,48%);height:auto;box-shadow:-10px 0 32px #0008;visibility:hidden}
+ main[data-drawer-open] #reviewSidebar{visibility:visible}
+ .drawer-close{display:block;min-height:44px;margin-left:auto;margin-bottom:6px}
+ #reviewSidebar .layer label,#reviewSidebar .layer button{min-height:44px}
+ #reviewSidebar .layer input{width:17px;height:17px}
+ #reviewSidebar .layer-actions button{min-height:44px}
+}
+@media(max-width:700px){
+ header{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 7px;padding:6px 9px}
+ header>div{grid-column:1/-1;min-width:0;overflow-wrap:anywhere}
+ header h1{font-size:16px}
+ header p{margin-top:2px}
+ #languageLabel{grid-column:2;grid-row:2;transform:none!important}
+ #language{grid-column:3;grid-row:2}
+ #variant{grid-column:1;grid-row:2;min-width:0;width:100%}
+ header select{min-height:40px;font-size:12px;padding-inline:6px}
+ #reviewSidebar{inset:auto 0 0;width:100%;max-height:78%;border-radius:14px 14px 0 0;border:1px solid var(--line)}
+ .frame-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .frame-actions button{padding-inline:3px;font-size:12px}
+ .frame-actions button:last-child{margin-left:0}
+ .scene[data-panel="frame"] .selection-count{top:8px;bottom:auto}
+}
+</style>
+<style>
+/* Keep the model and its controls inside the viewport, even with a wrapped header. */
+html { height: 100%; overflow: hidden; }
+body { height: 100dvh; display: grid; grid-template-rows: auto minmax(0,1fr); overflow: hidden; }
+body > main { height: 100%; min-width: 0; min-height: 0; overflow: hidden; }
+main .scene, main .model-viewport { min-width: 0; min-height: 0; }
+main .scene { height: 100%; }
+main > aside { min-width: 0; min-height: 0; max-height: none; overflow-wrap: anywhere; }
+header, .toolbar, .status, .selection-count { overflow-wrap: anywhere; }
+header > div { min-width: 0; }
+header h1 { line-height: 1.2; }
+header .model-resources { min-width: 0; }
+header #languageLabel { display: none; }
+header select { max-width: 100%; }
+aside .controls { grid-template-columns: repeat(2,minmax(0,1fr)); }
+aside .controls label, aside .layer label { min-width: 0; }
+aside .section select, aside .section button, aside input, aside svg { max-width: 100%; }
+aside input[type=range] { margin-inline: 0; }
+#markSearch { display: block; width: 100%; margin-bottom: 6px; font: inherit; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 5px; padding: 6px; }
+aside .layer { grid-template-columns: minmax(0,1fr) auto; }
+.toolbar > *, .toolbar select, .measure-tools > * { min-width: 0; max-width: 100%; }
+.selection-count {
+ bottom: var(--popup-bottom, 76px);
+ max-height: var(--popup-room, 100%);
+ max-width: min(284px,calc(100% - 32px));
+ overflow: auto;
+ overscroll-behavior: contain;
+ pointer-events: auto;
+ scrollbar-width: thin;
+}
+.selection-count .selection-shape { max-height: none; overflow: visible; }
+.selection-count svg { display: block; width: auto; height: auto; max-width: min(260px,100%); max-height: 220px; }
+.selection-main, .selection-actions { flex-wrap: wrap; }
+.selection-main button { white-space: normal; }
+.status { right: 12px; }
+@media (max-width: 1050px) {
+ .selection-count { left: 8px; max-width: min(284px,calc(100% - 16px)); }
+}
+@media (max-width: 480px) {
+ .selection-count { max-width: min(284px,calc(100% - 102px)); }
+}
+
+</style><style data-navigation>
+.nav-search { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px; margin-bottom: 6px; }
+.nav-search #markSearch { margin: 0; min-width: 0; user-select: text; }
+.nav-search-clear { padding: 3px 8px; }
+.audit-row[data-nav-mark] { cursor: pointer; border-inline-start: 3px solid transparent; padding-inline-start: 4px; }
+.audit-row.nav-selected { border-inline-start-color: var(--mark-color); background: #36506c66; }
+.nav-check-target { display: inline-grid; place-items: center; width: 26px; min-height: 27px; vertical-align: middle; }
+.nav-check { margin: 0; width: 16px; height: 16px; accent-color: #78d5fa; cursor: pointer; }
+.nav-back { position: absolute; z-index: 3; top: 65px; right: 12px; max-width: calc(100% - 24px); padding: 4px 8px; font-size: 12px; }
+.nav-back:focus-visible { outline: 2px solid #81d7fa; }
+.nav-mark, .nav-location { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.nav-mark i { inline-size: 9px; block-size: 9px; flex: none; border-radius: 2px; }
+.nav-mark button, .nav-location button { padding: 2px 5px; font-size: 12px; min-height: 26px; }
+.nav-shape-mark { min-width: 0; flex: 1; text-align: left; }
+.nav-remove, .nav-location-step { flex: none; }
+.nav-location { font-size: 12px; margin-bottom: 2px; }
+.nav-selection { display: grid; gap: 3px; }
+.nav-selection small { font-variant-numeric: tabular-nums; }
+.selection-count .selection-summary::before {
+ content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px;
+ background: var(--selection-color, transparent); margin-inline-end: 5px; vertical-align: 1px;
+}
+@media (max-width: 1050px), (any-pointer: coarse) {
+ .nav-back { top: 6px; right: 8px; }
+ .nav-check-target { width: 44px; min-height: 44px; }
+ .nav-check { width: 19px; height: 19px; }
+ .audit-row[data-nav-mark] > button { min-height: 44px; }
+}
+@media (min-width: 720px) and (max-width: 1050px) and (max-height: 420px) {
+ .nav-back { right: 96px; }
+}
+</style>
+<script data-navigation-state>var viewerNavigation;</script><link rel="stylesheet" href="chrome.css">
+<script src="qr.js" defer></script>
+<script src="presentation.js" defer></script>
+<link rel="stylesheet" href="mark-tree.css"><script src="mark-tree-order.js"></script><script src="mark-tree.js"></script></head>
+<body>
+<header data-viewer-chrome>
+ <div class="chrome-heading"><h1>BESS 柴发基础钢筋三维模型 <span id="modelVersion">Rev V72</span></h1><strong id="summary"></strong><p class="chrome-metadata"><span class="res-en">MPD0003-HDEC-BES-CS-GAD-0009 Rev.01 · — · mm · BBS — · —</span><span class="res-zh">MPD0003-HDEC-BES-CS-GAD-0009 Rev.01 · — · mm · 料表 — · —</span></p>
+  <nav class="model-resources" aria-label="PDF / Excel"><a class="resource-link" role="link" aria-disabled="true" title="Not available / 暂无" data-document="0"><span class="res-en">Shop drawing PDF</span><span class="res-zh">深化图 PDF</span></a><a class="resource-link" data-bbs-resource href="https://drive.google.com/file/d/1eiIqIy8sQAUG3-zAMw7X28c407U3RhQm/view?usp=drivesdk" target="_blank" rel="noopener" data-document="1"><span class="res-en">BBS PDF</span><span class="res-zh">料表 PDF</span></a><a class="resource-link" role="link" aria-disabled="true" title="Not available / 暂无" data-document="2"><span class="res-en">Download Excel BBS</span><span class="res-zh">下载 Excel 料表</span></a><a class="resource-link" href="https://drive.google.com/file/d/1qU_nSmU1O_Suje-G9g0hA3jw9gjvy02C/view?usp=drivesdk" target="_blank" rel="noopener" data-document="3"><span class="res-en">Structural drawing PDF</span><span class="res-zh">结构图 PDF</span></a></nav>
+ </div>
+ <div class="chrome-header-controls">
+  <label for="language" id="languageLabel"><span class="res-en">Language</span><span class="res-zh">语言切换</span></label>
+  <select autocomplete="off" id="language" aria-label="界面语言 / Interface language"><option value="zh">中文</option><option value="en" selected>English</option></select><select id="variant" aria-label="柴发基础类型">
+  <option value="1">DG 1 / 2 / 3 / 5 / 6 · Sheet 03</option>
+  <option value="2">DG 4 / 7 · Sheet 04 · R00</option>
+ </select><button type="button" id="themeToggle"><span class="res-en">Light</span><span class="res-zh">亮色</span></button><button type="button" id="saveImage"><span class="res-en">Save image</span><span class="res-zh">保存图片</span></button>
+ </div>
+</header>
+<main>
+ <section class="scene" aria-label="可旋转三维模型">
+  <div class="model-viewport">
+  <canvas id="view" tabindex="0" aria-label="钢筋模型。方向键旋转，加减键缩放，Home 当前视图复位。"></canvas>
+  <div id="selectionCount" class="selection-count" role="group" hidden></div>
+  <div class="status"><b id="sceneLabel"></b><strong id="dgReviewBadge" hidden> · R00 复核版</strong><span class="view-instructions">　左键拖动框选 · 中键拖动平移 · Shift + 中键在三维中旋转 · 滚轮以指针为中心缩放</span></div>
+  <div class="toolbar" data-viewer-toolbar>
+<div class="view-controls" id="viewControls">
+   <button data-view="iso" aria-pressed="true">轴测</button><button data-view="top">俯视</button>
+   <button data-view="a">A–A 纵向</button><button data-view="b">B–B 横向</button>
+   <select id="direction" aria-label="方向视图"><option value="iso">方向视图</option><option value="front">前视 · 沿 +Y</option><option value="back">后视 · 沿 −Y</option><option value="left">左视 · 沿 +X</option><option value="right">右视 · 沿 −X</option><option value="top">俯视 · 沿 −Z</option><option value="bottom">仰视 · 沿 +Z</option></select><button id="zoomOut" class="zoom-button" aria-label="缩小">−</button><button id="zoomIn" class="zoom-button" aria-label="放大">+</button><button id="reset">复位</button><button id="bestAngle" type="button">最佳角度</button><a class="bbs-link" id="bbsLink" href="https://drive.google.com/file/d/1eiIqIy8sQAUG3-zAMw7X28c407U3RhQm/view?usp=drivesdk" target="_blank" rel="noopener">查看 BBS PDF</a>
+   </div>
+<div class="measure-tools" id="measureTools">   <select id="measureMode" aria-label="平面测量" disabled title="请先切换到剖面或正投影视图"><option value="">测量 · 关闭</option><option value="linear">线性距离</option><option value="aligned">对齐距离</option><option value="angle">角度</option></select><button id="measureClear">清除测量</button>
+   <button id="finishMeasure" class="touch-finish" type="button">完成</button>
+   <output id="measureResult" aria-live="polite" style="background:#18283b;color:#ffe27a;padding:5px 8px;border-radius:6px"></output>
+   </div>
+</div>
+  <div id="framePanel" class="frame-panel" hidden>
+   <div class="frame-actions" role="group" aria-label="框选方式">
+    <button type="button" data-frame-mode="replace" aria-pressed="true">新选</button>
+    <button type="button" data-frame-mode="add" aria-pressed="false">加选</button>
+    <button type="button" data-frame-mode="remove" aria-pressed="false">减选</button>
+    <button type="button" id="finishFrame">完成</button>
+   </div>
+   <p>单指拖框。向右只选框内，向左包含相交。</p>
+  </div>
+  </div>
+  <nav class="touch-dock" aria-label="模型工具">
+   <button id="openViews" type="button" aria-controls="viewControls" aria-expanded="false">视图</button>
+   <button id="openLayers" type="button" aria-controls="reviewSidebar" aria-expanded="false">图层</button>
+   <button id="openFrame" type="button" aria-controls="framePanel" aria-expanded="false">框选</button>
+   <button id="openMeasure" type="button" aria-controls="measureTools" aria-expanded="false">测量</button>
+  </nav>
+ </section>
+ <aside id="reviewSidebar" data-viewer-sidebar aria-label="显示图层">
+  <button id="closeLayers" class="drawer-close" type="button">收起</button>
+  <h2>显示图层</h2>
+  <label style="display:block;padding:12px 0;margin-bottom:10px;border-bottom:1px solid #425363"><input type="checkbox" id="toggle-concrete" checked> 混凝土轮廓</label><div class="layer-actions"><button type="button" id="layersAll">全选</button><button type="button" id="layersNone">反选（全不选）</button></div>
+  <div class="layers" id="layers"></div>
+  <div class="section"><label for="explode">分层展开</label><input id="explode" type="range" min="0" max="100" value="0"><p class="note">展开只改变显示位置。</p></div>
+  <div class="section">
+   <h2>按钢筋编号筛选</h2>
+   <label for="barMark">Bar Mark</label>
+   <select id="barMark" style="width:100%"><option value="">全部编号</option></select>
+   <button id="clearSelection">取消选择 · Esc</button><button id="restoreHidden" disabled>恢复隐藏钢筋</button>
+   <p class="note">点击钢筋选择同编号整组。左键从左往右全包围框选，从右往左交叉框选。Ctrl 加选，Shift 减选，Esc 或空白处右键取消。</p>
+   <label for="focusMode">显示方式</label>
+   <select id="focusMode" style="width:100%"><option value="dim">高亮选中，其他变灰</option><option value="only">只显示选中</option></select>
+   <p class="note">1B1／1B6、1C1／1C6 的 BBS 外包宽度为 2900 mm，模型中心线间距为 2884 mm，两侧外缘净保护层各 75 mm。</p>
+  </div>
+
+  <div class="section">
+   <h2>自定义剖切 · mm</h2>
+   <label><input type="checkbox" id="cutEnabled"> 启用剖切</label>
+   <div class="controls">
+    <label>法向轴<select id="cutAxis"><option value="0">X · 横剖</option><option value="1" selected>Y · 纵剖</option><option value="2">Z · 水平剖</option></select></label>
+    <label>显示范围<select id="cutSide"><option value="slice">薄层剖切</option><option value="less">保留 ≤ 位置</option><option value="more">保留 ≥ 位置</option></select></label>
+    <label>位置<input id="cutPosition" type="number" value="1050" step="10"></label>
+    <label>薄层厚度<input id="cutThickness" type="number" value="150" min="1" max="12600" step="10"></label>
+   </div>
+   <input id="cutSlider" type="range" min="0" max="3050" value="1050" step="1" aria-label="剖切位置">
+   <button id="cutFace">正对剖面</button><button id="cutClear">取消剖切</button>
+   <label>剖切图名称<input id="cutName" type="text" maxlength="40" placeholder="例如：坑中纵剖"></label>
+   <button id="cutSave">新增剖切图</button>
+   <select id="savedCuts" aria-label="已保存剖切图"><option value="">选择已保存剖切图</option></select><button id="cutDelete">删除</button>
+   <p class="note" id="cutInfo">剖切位置以模型原点计；剖切图仅在本次打开期间保留。截面显示薄层内钢筋投影，不等同于出图详图。</p>
+  </div>
+  <div id="auditList" hidden></div>
+  <div class="section"><h2>平面朝向与标高基准</h2><p class="note">按结构图俯视：A 左上、B 右上、C 左下、D 右下。模型原点为 C，X 向右、Y 向上。DG 1/2/3/5/6 的坑口及 500 mm 边梁靠 A–B 边（上侧）；DG 4/7 靠 C–D 边（下侧）。两类沿宽度方向镜像；B–B 按各自剖视箭头显示，因此剖面外观可相同。</p><p class="note" data-dg="1">Z=0 为基础平台混凝土顶面；坑内顶面 Z=−1350。平端长向 T1 水平主段中心 Z=−64，短向 T2 为 −48；坑底对应为 −1398 / −1414。16 mm 高差是双向 T16 叠放。弯钩及下翻段不强行拉平。原点 (0,0,0) 位于平台外角，X 长向、Y 宽向、Z 向上。分层展开时不用于标高判断。</p></div>
+  <section class="section" data-dg="2" hidden>
+   <h2>DG 4 / 7 · R00 复核版</h2>
+   <p class="note important">仅供复核。依据 Rev.01 第 04 张试排，原图状态为 Issued for Review。</p>
+   <p class="note">井坑及 500 × 350 mm 边梁靠 C–D 侧。边梁箍筋 T10@150。钢筋数量按单座显示，Excel 按两座汇总。</p>
+   <p class="note">1B6／1B7 下端已按水平投影搭接调整。1B7 与 1C1／1C6 的上端连接、井壁收口及马凳现场布置待核对。</p>
+   <p class="note important">第 7 条注明基础保护层 75 mm，面层及边梁暂沿用 40 mm 试排。搭接、保护层及标红的净距问题须复核后再下料。</p>
+  </section>
+  <div class="section"><h2>保护层与钢筋净距</h2><p class="note" data-dg="1">保护层按混凝土面至最外层钢筋外缘的净距计算。顶面 40 mm，底面和侧面 75 mm。1D1A 与 1D4 的竖段均为 1730 mm，中心标高 −67 至 −1797 mm。两组各向井坑内移 20 mm，竖段距井壁净距为 55 mm。</p><p class="note" id="clearanceStatus"></p><label><input type="checkbox" id="showWarnings"> 整根警示着色</label></div>
+  <div class="section detail" id="picked" aria-live="polite"><p class="note">选择 Bar Mark，或点击模型中的单根钢筋。</p></div>
+  <details class="section" data-dg="1" open>
+   <summary>图纸核对事项</summary>
+   <ul class="note">
+    <li>平面外轮廓 12,600 × 3,050。主平台厚 700。下沉 1,350，槽底厚 550。槽口平面 2,000 × 1,050。边梁 500 × 350。</li>
+    <li class="important">边梁箍筋按结构图 Ø10@150 显示。深化图标 T10@150。</li>
+    <li class="important">结构图斜坡与槽壁的标注包括 900、750 和 425。深化图中局部几何与标注有差别，例如斜坡连接处量得约 729。弯折、搭接与变长筋需结合正式图和翻样复核。</li>
+    <li>随坡钢筋按混凝土斜边的 41°（相对竖直）布置。1D3 坑底面筋按 BBS 的 320 + 3500 + 320 mm 试装，重点复核两端与坡面筋的衔接。钢筋分组、端头和变长筋用于观察空间走向，示意根数与间距以正式翻样复核为准。边梁纵筋锚入平台的长度、马凳与现场收口待复核。马凳图注间距 1 m，形状和高度待定。</li>
+   </ul>
+  </details>
+  <div class="section" data-dg="1"><h2>1114-2 模型范围</h2><p class="note important">1B7-1～1B7-7 已按最新版 BBS 加长水平段，两组基础的底部水平投影重合约 983 mm。上端连接待复核。</p><p class="note">1B6-1～1B6-7 每个编号左右各 1 根。</p><p class="note">本版 BBS 适用于 DG 1、2、3、5、6。马镫筋 1H1 已排除。1F6-1～8 按原 BBS 尺寸试排，每个标高左右各 1 根。</p><p class="note">1A5 两端 A 各 320 mm，单根 5854 mm。</p></div>
+ </aside>
+</main>
+<div id="barContextMenu" hidden role="menu" aria-label="钢筋组操作"><strong id="contextMark"></strong><button id="hideBarGroup" role="menuitem">隐藏该组钢筋</button><label>修改颜色<input id="barColor" type="color" aria-label="钢筋组颜色"></label><button id="resetBarColor" role="menuitem">恢复默认颜色</button></div>
+<script>
+'use strict';
+const cutState={enabled:false,axis:1,position:1050,thickness:150,side:'slice'};
+const viewNames={front:'前视 · 沿 +Y',back:'后视 · 沿 −Y',left:'左视 · 沿 +X',right:'右视 · 沿 −X',bottom:'仰视 · 沿 +Z'};
+let savedSections=[];
+function selectionMarks(){return multiMarks.size?new Set(multiMarks):new Set(matchingMarks(markField.value));}
+function selectionBars(){
+ return [...selectionMarks()].flatMap(mark=>markIndex.get(mark)||[]);
+}
+const mergedDMark="1D1A、1D4";
+const mergedBMark="1B6、1B1";
+const mergedCMark="1C6、1C1";
+function matchingMarks(mark){
+ {
+  if(['1B1','1B6','1B1+1B6'].includes(mark))return [mergedBMark];
+  if(['1C1','1C6','1C1+1C6'].includes(mark))return [mergedCMark];
+  if(['1D1A','1D4','1D1A+1D4'].includes(mark))return [mergedDMark];
+ }
+ return markIndex.has(mark)?[mark]:[];
+}
+function auditStatus(mark){
+ const spec=activeSpec(mark);
+ if(spec?.excluded)return {text:mark==='1H1'?'马镫筋按要求排除。':'1114-01 标黄，待确认，已排除。',kind:'excluded'};
+ const group=matchingMarks(mark).flatMap(modelMark=>markIndex.get(modelMark)||[]);
+ return {text:group.length?group.length+' 根安装对象。'+(group.some(bar=>bar.warning)?'有位置、保护层或净距提示。':''):'未建立独立模型。',kind:group.length?'applied':'missing'};
+}
+function numericalAudit(mark){
+ const spec=activeSpec(mark),group=matchingMarks(mark).flatMap(m=>markIndex.get(m)||[]);
+ if(!spec)return {ok:false,text:'无 BBS 对应记录'};
+ if(spec.excluded)return {ok:false,excluded:true,text:'排除 · '+auditStatus(mark).text};
+ const parts=['T'+spec.diameter,'BBS '+spec.count+' 根/座 × '+spec.members+' 座 = '+spec.totalCount+' 根'];
+ let ok=group.length===spec.count&&group.every(b=>b.applied&&b.diameter===spec.diameter&&b.expectedSizes?.length===b.points.length-1&&b.expectedSizes.every((expected,i)=>Math.abs(Math.hypot(...b.points[i+1].map((v,k)=>v-b.points[i][k]))-expected)<0.01));
+ parts.push('模型 '+group.length+' 根');
+ if(!group.length)return {ok:false,text:parts.join(' · ')+' · 尚未建立独立模型'};
+ const lengthList=group.map(b=>bbsDimensions(b).reduce((sum,length)=>sum+length,0));
+ const min=Math.min(...lengthList),max=Math.max(...lengthList);
+ const lengthLabel=group[0].outerWidthSegment===null?'；模型 ':'；模型按 BBS 尺寸计 ';
+ parts.push('BBS 总长 '+spec.totalLength+lengthLabel+Math.round(min)+(Math.abs(max-min)>0.01?'～'+Math.round(max):'')+' mm');
+ if(lengthList.some(v=>Math.abs(v-spec.totalLength)>0.01))ok=false;
+ if(spec.count*spec.members!==spec.totalCount){ok=false;parts.push('BBS 数量公式冲突');}
+ return {ok,text:parts.join(' · ')};
+}
+
+function auditRefresh(){
+ const el=document.getElementById('auditList');el.replaceChildren();
+ const checks=Object.keys(activeSpecs()).map(numericalAudit).filter(check=>!check.excluded);
+ const summary=document.createElement('p');summary.className='note important';summary.textContent='逐项核对 '+checks.length+' 个 BBS 记录：'+checks.filter(c=>c.ok).length+' 项的根数、直径及分段/总长一致；'+checks.filter(c=>!c.ok).length+' 项未通过。尺寸一致不代表安装位置或净距通过。';el.append(summary);
+ for(const mark of Object.keys(activeSpecs())){
+  const row=document.createElement('div');row.className='audit-row';
+  const button=document.createElement('button');button.textContent=mark;button.disabled=activeSpec(mark).excluded;
+  button.onclick=()=>{if(!markAllowedInSolo(mark))return;multiMarks.clear();markField.value=matchingMarks(mark)[0]??mark;refreshPieces();inspectSelection();};
+  const info=document.createElement('div');info.className='note';const check=numericalAudit(mark);info.textContent=(check.excluded?'':check.ok?'尺寸数量一致 · ':'待核对 · ')+'BBS 行 '+activeSpec(mark).row+' · '+check.text+'。'+auditStatus(mark).text;
+  row.append(button,info);el.append(row);
+ }
+ const unmatched=[...markIndex.keys()].filter(mark=>!Object.keys(activeSpecs()).some(key=>matchingMarks(key).includes(mark)));
+ if(unmatched.length){
+  const extra=document.createElement('p');extra.className='note important';
+  extra.textContent='无对应 BBS 的模型编号：'+unmatched.join('、');el.append(extra);
+ }
+}
+function clipSegment(a,b){
+ if(!cutState.enabled)return [a,b];
+ const {axis:k,position:c,thickness:t,side}=cutState;
+ const low=side==='less'?-Infinity:side==='more'?c:c-t/2;
+ const high=side==='more'?Infinity:side==='less'?c:c+t/2;
+ const d=b[k]-a[k];
+ if(Math.abs(d)<1e-9)return a[k]>=low&&a[k]<=high?[a,b]:null;
+ const u=(low-a[k])/d,v=(high-a[k])/d;
+ const lo=Math.max(0,Math.min(u,v)),hi=Math.min(1,Math.max(u,v));
+ if(lo>hi)return null;
+ return [lo,hi].map(t=>a.map((x,i)=>x+(b[i]-x)*t));
+}
+function drawCutConcrete(project,path){
+ const {axis:k,position:v}=cutState;
+ ctx.lineWidth=1.3;ctx.strokeStyle='#8ee5ff';
+ const contour=points=>{path(points.map(q=>project(q)));ctx.stroke();};
+ const canonical=k===1&&variant===1?3050-v:v;
+ if(k<2){
+  const n=k===0?3050:12600;
+  const coord=(u,z)=>k===0?mirror([v,u,z]):mirror([u,canonical,z]);
+  const inPit=k===0?v>2650&&v<4650:canonical<1550;
+  const breaks=k===0?[0,1550,3050]:[0,2650,4650,12600];
+  for(let i=1;i<breaks.length;i++){
+   const a=breaks[i-1],b=breaks[i];
+   const pit=inPit&&(k===0?i===1:i===2),topZ=pit?-1350:0;
+   const us=[a,b,...(k===0?[2006.52]:[1150,2193.48,5106.52,6150])].filter(u=>u>=a&&u<=b).sort((a,b)=>b-a);
+   const bottomPoints=us.map(u=>coord(u,k===0?bottom(v,u):bottom(u,canonical)));
+   contour([coord(a,topZ),coord(b,topZ),...bottomPoints,coord(a,topZ)]);
+  }
+  if(k===0&&inPit)contour([coord(0,0),coord(500,0),coord(500,-350),coord(0,-350),coord(0,0)]);
+  if(k===1&&canonical<=500)contour([coord(2650,0),coord(4650,0),coord(4650,-350),coord(2650,-350),coord(2650,0)]);
+ }else{
+  // Horizontal cut outlines from intersections with the existing concrete mesh.
+  const all=[...faces];
+  const xs=[0,1150,2193.48,2650,4650,5106.52,6150,12600],ys=[0,1550,2006.52,3050];
+  for(let i=1;i<xs.length;i++)for(let j=1;j<ys.length;j++){
+   const q=[[xs[i-1],ys[j-1]],[xs[i],ys[j-1]],[xs[i],ys[j]],[xs[i-1],ys[j]]].map(([x,y])=>mirror([x,y,bottom(x,y)]));
+   all.push([q[0],q[1],q[2]],[q[0],q[2],q[3]]);
+  }
+  for(const face of all){
+   const hits=[];
+   for(let i=0;i<face.length;i++){
+    const a=face[i],b=face[(i+1)%face.length],d=b[2]-a[2];
+    if(Math.abs(d)<1e-9){if(Math.abs(a[2]-v)<.1)contour([a,b]);continue;}
+    const t=(v-a[2])/d;if(t>=0&&t<=1)hits.push(a.map((x,k)=>x+(b[k]-x)*t));
+   }
+   if(hits.length>=2)contour(hits.slice(0,2));
+  }
+ }
+ const corners=k===0?[[v,0,200],[v,3050,200],[v,3050,-2000],[v,0,-2000]]:k===1?[[0,v,200],[12600,v,200],[12600,v,-2000],[0,v,-2000]]:[[0,0,v],[12600,0,v],[12600,3050,v],[0,3050,v]];
+ ctx.strokeStyle='#8ee5ff50';contour([...corners,corners[0]]);
+}
+function initReviewUI(){
+ const el=id=>document.getElementById(id);
+ const limits=()=>cutState.axis===0?[0,12600]:cutState.axis===1?[0,3050]:[-1900,0];
+ function sync(){
+  const [a,b]=limits();cutState.position=Math.max(a,Math.min(b,Number(cutState.position)||0));
+  for(const id of ['cutPosition','cutSlider']){el(id).min=a;el(id).max=b;el(id).value=cutState.position;}
+  el('cutEnabled').checked=cutState.enabled;el('cutAxis').value=String(cutState.axis);el('cutSide').value=cutState.side;el('cutThickness').value=cutState.thickness;
+  el('cutInfo').textContent='法向 '+['X','Y','Z'][cutState.axis]+'，位置 '+cutState.position+' mm；'+(cutState.side==='slice'?'薄层厚 '+cutState.thickness+' mm':'保留半空间')+'。剖切图仅在本次打开期间保留；不是已审核施工详图。';schedule();
+ }
+ el('cutEnabled').onchange=()=>{cutState.enabled=el('cutEnabled').checked;sync();};
+ el('cutAxis').onchange=()=>{cutState.axis=Number(el('cutAxis').value);cutState.position=[3650,1050,-700][cutState.axis];sync();};
+ for(const id of ['cutPosition','cutSlider'])el(id).oninput=()=>{cutState.position=Number(el(id).value);cutState.enabled=true;sync();};
+ el('cutThickness').oninput=()=>{cutState.thickness=Math.max(1,Math.min(12600,Number(el('cutThickness').value)||1));sync();};
+ el('cutSide').onchange=()=>{cutState.side=el('cutSide').value;sync();};
+ el('cutFace').onclick=()=>{cutState.enabled=true;explode.value=0;setView(['right','front','top'][cutState.axis]);sync();};
+ el('cutClear').onclick=()=>{cutState.enabled=false;sync();};
+ el('direction').onchange=()=>setView(el('direction').value);
+ function choices(){el('savedCuts').replaceChildren(option('','选择已保存剖切图'),...savedSections.map((s,i)=>option(String(i),s.name)));}
+ el('cutSave').onclick=()=>{savedSections.push({...cutState,enabled:true,name:el('cutName').value.trim()||['X','Y','Z'][cutState.axis]+'='+cutState.position,variant});choices();el('savedCuts').value=String(savedSections.length-1);};
+ el('savedCuts').onchange=()=>{const s=savedSections[Number(el('savedCuts').value)];if(el('savedCuts').value===''||!s)return;variant=s.variant===2?2:1;variants.value=String(variant);build();Object.assign(cutState,{enabled:true,axis:s.axis,position:s.position,thickness:s.thickness,side:s.side});setView(['right','front','top'][cutState.axis]);explode.value=0;sync();};
+ el('cutDelete').onclick=()=>{if(el('savedCuts').value==='')return;savedSections.splice(Number(el('savedCuts').value),1);choices();};
+ choices();sync();
+}
+
+const groups=[
+ {id:'concrete',name:'混凝土轮廓',color:'#a1b8cf',note:'平台、斜坡、下沉槽及边梁轮廓。'},
+ {id:'T1',name:'T1 面筋 · 纵向',color:'#ffad63',note:'Ø16@150，平台纵筋、槽壁下弯筋、槽底面筋。'},
+ {id:'T2',name:'T2 面筋 · 横向',color:'#ff737e',note:'Ø16@150，横向分区排布，含槽内侧折弯及过渡变长组。'},
+ {id:'B1',name:'B1 底筋 · 横向',color:'#4dd9ed',note:'Ø16@150，横向底筋随底面坡度和槽底高程变化。'},
+ {id:'b7Taper',name:'1B7 渐变组合',color:'#eab56a',note:'水平段 2005～2755 mm，按最新版 BBS。'},
+ {id:'b6Taper',name:'1B6 渐变组合',color:'#65e1b9',note:'V55 试排，7 个编号，左右各 1 根。'},
+ {id:'B2',name:'B2 底筋 · 纵向',color:'#699eff',note:'Ø16@150，纵向平台底筋、随坡折弯筋及外侧变长组。'},
+ {id:'wall',name:'坑内水平筋 · 1A5',color:'#c49aff',note:'T16，9 根/座。'},
+ {id:'a6Taper',name:'1A6 渐变组合',color:'#cfb7fa',note:'按 C 段建议值试排，7 根/座。'},
+ {id:'pitOuter',name:'坑底外侧水平渐变筋 · 1A3',color:'#94a8ff',note:'1A3-1～9 按 1114-01 分段长度排列。'},
+ {id:'f6Taper',name:'SIDE FACE · 1F6 渐变组合',color:'#edcf83',note:'T12，左右对称。1F6-1 固定标高，1F6-7 按斜面净保护层 75 mm 定位，中间等分。'},
+ {id:'side',name:'T12 侧面筋',color:'#dccd9f',note:'T12 放在侧边竖筋内侧，按 1114-01 编号和长度布置。'},
+ {id:'beam',name:'边梁纵筋及箍筋',color:'#80e7a8',note:'边梁上、下各 4Ø16，箍筋采用结构图 Ø10@150。'}
+];
+const canvas=document.getElementById('view'), ctx=canvas.getContext('2d');
+const touchScene=document.querySelector('.scene');
+const reviewMain=document.querySelector('main');
+const compactLayout=matchMedia('(max-width: 1050px)');
+const panelButtons={
+ views:document.getElementById('openViews'),
+ layers:document.getElementById('openLayers'),
+ frame:document.getElementById('openFrame'),
+ measure:document.getElementById('openMeasure')
+};
+let touchPanel='',frameMode='replace';
+function setTouchPanel(panel){
+ touchPanel=panel;
+ touchScene.dataset.panel=panel;
+ reviewMain.toggleAttribute('data-drawer-open',panel==='layers');
+ document.getElementById('framePanel').hidden=panel!=='frame';
+ for(const [name,button] of Object.entries(panelButtons)){
+  button.setAttribute('aria-expanded',String(name===panel));
+  button.setAttribute('aria-pressed',String(name===panel||(name==='measure'&&!!measureMode.value)));
+ }
+}
+function selectionClearButton(){
+ const button=document.createElement('button');
+ button.type='button';button.className='selection-clear';button.textContent='取消选择';button.onclick=clearSelection;
+ return button;
+}
+const flags=Object.fromEntries(groups.map(g=>[g.id,true]));
+const layers=document.getElementById('layers'), picked=document.getElementById('picked');
+const variants=document.getElementById('variant'), explode=document.getElementById('explode');
+const markField=document.getElementById('barMark'), pieceField={value:''}, focusField=document.getElementById('focusMode');
+const markIndex=new Map();
+let bars=[],edges=[],faces=[],screenBars=[],drawPending=false,solo=null,variant=1;
+const hiddenMarks=new Set(),barColors=new Map(),multiMarks=new Set();
+const modelOrbitCenter=[6300,1525,-850];
+let orbitPivot=modelOrbitCenter,orbitOffset=[0,0,0];
+let yaw=-0.42,pitch=0.56,zoom=1,panX=0,panY=0,mode='iso';
+const nominal=(a,b,s=150)=>{
+ const n=Math.floor((b-a)/s)+1;
+ const start=(a+b-(n-1)*s)/2;
+ return Array.from({length:n},(_,i)=>start+i*s);
+};
+const fit=(a,b,n)=>Array.from({length:n},(_,i)=>n===1?(a+b)/2:a+(b-a)*i/(n-1));
+const p=(x,y,z)=>[x,y,z];
+// 41° from vertical, consistent with the dimensioned 1200 / 1043 slope.
+const slope=1200/1043.47826087;
+const cover={top:40,bottom:75,side:75};
+const centerOffset=(face,diameter)=>cover[face]+diameter/2;
+const slopeCover=centerOffset('bottom',16)*Math.hypot(1,slope);
+const slopeX=(z,left,offset=slopeCover)=>left?1150+(-700+offset-z)/slope:6150-(-700+offset-z)/slope;
+const slopeY=z=>3050-(-700+slopeCover-z)/slope;
+const bottom=(x,y)=>Math.min(-700,Math.max(-1900,-700-slope*(x-1150),-700-slope*(6150-x),-700-slope*(3050-y)));
+const mirror=point=>variant===2?point:[point[0],3050-point[1],point[2]];
+const scheduleRows={"1A1":[20,2470,[510,1960]],"1A2":[21,8070,[350,2265,2840,350]],"1A4":[22,7785,[510,7275]],"1A6-1":[24,7930,[350,2043,3144,350]],"1A6-2":[25,7777,[350,1821,3435,350]],"1A6-3":[26,7624,[350,1599,3726,350]],"1A6-4":[27,7472,[350,1377,4018,350]],"1A6-5":[28,7319,[350,1155,4309,350]],"1A6-6":[29,7166,[350,933,4600,350]],"1A6-7":[30,7037,[350,745,4847,350]],"1A5":[33,5854,[320,1532,2150]],"1A3-1":[35,6921,[1972,2977,1972]],"1A3-2":[36,7344,[2077,3190,2077]],"1A3-3":[37,7769,[2183,3403,2183]],"1A3-4":[38,8192,[2288,3616,2288]],"1A3-5":[39,8617,[2394,3829,2394]],"1A3-6":[40,9042,[2500,4042,2500]],"1A3-7":[41,9465,[2605,4255,2605]],"1A3-8":[42,9890,[2711,4468,2711]],"1A3-9":[43,10313,[2816,4681,2816]],"1B1+1B6":[45,4000,[550,2900,550]],"1B3":[46,2300,[400,1900]],"1B4":[47,4126,[1000,1525,601,1000]],"1B4-2":[48,3126,[1000,1525,601]],"1B5":[49,3610,[1710,1900]],"1B6-1":[51,2915,[1000,1314,601]],"1B6-2":[52,2724,[1000,1123,601]],"1B6-3":[53,2534,[1000,933,601]],"1B6-4":[54,2343,[1000,742,601]],"1B6-5":[55,2152,[1000,551,601]],"1B6-6":[56,1962,[1000,361,601]],"1B6-7":[57,1771,[1000,170,601]],"1B7-1":[59,3597,[1592,2005]],"1B7-2":[60,3578,[1448,2130]],"1B7-3":[61,3560,[1305,2255]],"1B7-4":[62,3541,[1161,2380]],"1B7-5":[63,3522,[1017,2505]],"1B7-6":[64,3503,[873,2630]],"1B7-7":[65,3484,[729,2755]],"1C1+1C6":[68,3800,[450,2900,450]],"1C3A":[70,3265,[1235,1710,320]],"1C4A":[71,2870,[320,2200,350]],"1D1":[73,3055,[550,2505]],"1D1A+1D4":[74,3050,[1000,1730,320]],"1D2":[75,8450,[550,7900]],"1D3":[76,4140,[320,3500,320]],"1D4A":[77,8355,[550,7805]],"1D5":[78,6380,[550,5830]],"1E1":[80,3800,[3800]],"1E2":[81,3800,[3800]],"1E3":[82,1610,[420,270,115]],"1F1":[84,3460,[300,2860,300]],"1F2":[85,7150,[1170,5980]],"1F3":[86,8520,[1190,7330]],"1F4-1":[87,3055,[300,2455,300]],"1F4-2":[88,8355,[300,7755,300]],"1F5-1":[89,3660,[300,3060,300]],"1F5-2":[90,3880,[300,3280,300]],"1F6-1":[91,1974,[300,1374,300]],"1F6-2":[92,1871,[300,1271,300]],"1F6-3":[93,1767,[300,1167,300]],"1F6-4":[94,1663,[300,1063,300]],"1F6-5":[95,1560,[300,960,300]],"1F6-6":[96,1456,[300,856,300]],"1F6-7":[97,1353,[300,753,300]],"1F6-8":[98,1250,[300,650,300]],"1H1":[99,2170,[350,535,400]]};
+const scheduleSpecs={"1A1":{"row":20,"diameter":16,"members":5,"count":20,"totalCount":100,"totalLength":2470,"dims":[510,1960],"excluded":false},"1A2":{"row":21,"diameter":16,"members":5,"count":13,"totalCount":65,"totalLength":8070,"dims":[350,2265,2840,350],"excluded":false},"1A4":{"row":22,"diameter":16,"members":5,"count":20,"totalCount":100,"totalLength":7785,"dims":[510,7275],"excluded":false},"1A6-1":{"row":24,"diameter":16,"members":5,"count":1,"totalCount":5,"totalLength":7930,"dims":[350,2043,3144,350],"excluded":false},"1A6-2":{"row":25,"diameter":16,"members":5,"count":1,"totalCount":5,"totalLength":7777,"dims":[350,1821,3435,350],"excluded":false},"1A6-3":{"row":26,"diameter":16,"members":5,"count":1,"totalCount":5,"totalLength":7624,"dims":[350,1599,3726,350],"excluded":false},"1A6-4":{"row":27,"diameter":16,"members":5,"count":1,"totalCount":5,"totalLength":7472,"dims":[350,1377,4018,350],"excluded":false},"1A6-5":{"row":28,"diameter":16,"members":5,"count":1,"totalCount":5,"totalLength":7319,"dims":[350,1155,4309,350],"excluded":false},"1A6-6":{"row":29,"diameter":16,"members":5,"count":1,"totalCount":5,"totalLength":7166,"dims":[350,933,4600,350],"excluded":false},"1A6-7":{"row":30,"diameter":16,"members":5,"count":1,"totalCount":5,"totalLength":7037,"dims":[350,745,4847,350],"excluded":false},"1A5":{"row":33,"diameter":16,"members":5,"count":9,"totalCount":45,"totalLength":5854,"dims":[320,1532,2150],"excluded":false},"1A3-1":{"row":35,"diameter":16,"members":5,"count":1,"totalCount":5,"totalLength":6921,"dims":[1972,2977,1972],"excluded":false},"1A3-2":{"row":36,"diameter":16,"members":5,"count":1,"totalCount":5,"totalLength":7344,"dims":[2077,3190,2077],"excluded":false},"1A3-3":{"row":37,"diameter":16,"members":5,"count":1,"totalCount":5,"totalLength":7769,"dims":[2183,3403,2183],"excluded":false},"1A3-4":{"row":38,"diameter":16,"members":5,"count":1,"totalCount":5,"totalLength":8192,"dims":[2288,3616,2288],"excluded":false},"1A3-5":{"row":39,"diameter":16,"members":5,"count":1,"totalCount":5,"totalLength":8617,"dims":[2394,3829,2394],"excluded":false},"1A3-6":{"row":40,"diameter":16,"members":5,"count":1,"totalCount":5,"totalLength":9042,"dims":[2500,4042,2500],"excluded":false},"1A3-7":{"row":41,"diameter":16,"members":5,"count":1,"totalCount":5,"totalLength":9465,"dims":[2605,4255,2605],"excluded":false},"1A3-8":{"row":42,"diameter":16,"members":5,"count":1,"totalCount":5,"totalLength":9890,"dims":[2711,4468,2711],"excluded":false},"1A3-9":{"row":43,"diameter":16,"members":5,"count":1,"totalCount":5,"totalLength":10313,"dims":[2816,4681,2816],"excluded":false},"1B1+1B6":{"row":45,"diameter":16,"members":5,"count":51,"totalCount":255,"totalLength":4000,"dims":[550,2900,550],"excluded":false},"1B3":{"row":46,"diameter":16,"members":5,"count":14,"totalCount":70,"totalLength":2300,"dims":[400,1900],"excluded":false},"1B4":{"row":47,"diameter":16,"members":5,"count":14,"totalCount":70,"totalLength":4126,"dims":[1000,1525,601,1000],"excluded":false},"1B4-2":{"row":48,"diameter":16,"members":5,"count":6,"totalCount":30,"totalLength":3126,"dims":[1000,1525,601],"excluded":false},"1B5":{"row":49,"diameter":16,"members":5,"count":6,"totalCount":30,"totalLength":3610,"dims":[1710,1900],"excluded":false},"1B6-1":{"row":51,"diameter":16,"members":5,"count":2,"totalCount":10,"totalLength":2915,"dims":[1000,1314,601],"excluded":false},"1B6-2":{"row":52,"diameter":16,"members":5,"count":2,"totalCount":10,"totalLength":2724,"dims":[1000,1123,601],"excluded":false},"1B6-3":{"row":53,"diameter":16,"members":5,"count":2,"totalCount":10,"totalLength":2534,"dims":[1000,933,601],"excluded":false},"1B6-4":{"row":54,"diameter":16,"members":5,"count":2,"totalCount":10,"totalLength":2343,"dims":[1000,742,601],"excluded":false},"1B6-5":{"row":55,"diameter":16,"members":5,"count":2,"totalCount":10,"totalLength":2152,"dims":[1000,551,601],"excluded":false},"1B6-6":{"row":56,"diameter":16,"members":5,"count":2,"totalCount":10,"totalLength":1962,"dims":[1000,361,601],"excluded":false},"1B6-7":{"row":57,"diameter":16,"members":5,"count":2,"totalCount":10,"totalLength":1771,"dims":[1000,170,601],"excluded":false},"1B7-1":{"row":59,"diameter":16,"members":5,"count":2,"totalCount":10,"totalLength":3597,"dims":[1592,2005],"excluded":false},"1B7-2":{"row":60,"diameter":16,"members":5,"count":2,"totalCount":10,"totalLength":3578,"dims":[1448,2130],"excluded":false},"1B7-3":{"row":61,"diameter":16,"members":5,"count":2,"totalCount":10,"totalLength":3560,"dims":[1305,2255],"excluded":false},"1B7-4":{"row":62,"diameter":16,"members":5,"count":2,"totalCount":10,"totalLength":3541,"dims":[1161,2380],"excluded":false},"1B7-5":{"row":63,"diameter":16,"members":5,"count":2,"totalCount":10,"totalLength":3522,"dims":[1017,2505],"excluded":false},"1B7-6":{"row":64,"diameter":16,"members":5,"count":2,"totalCount":10,"totalLength":3503,"dims":[873,2630],"excluded":false},"1B7-7":{"row":65,"diameter":16,"members":5,"count":2,"totalCount":10,"totalLength":3484,"dims":[729,2755],"excluded":false},"1C1+1C6":{"row":68,"diameter":16,"members":5,"count":72,"totalCount":360,"totalLength":3800,"dims":[450,2900,450],"excluded":false},"1C3A":{"row":70,"diameter":16,"members":5,"count":15,"totalCount":75,"totalLength":3265,"dims":[1235,1710,320],"excluded":false},"1C4A":{"row":71,"diameter":16,"members":5,"count":15,"totalCount":75,"totalLength":2870,"dims":[320,2200,350],"excluded":false},"1D1":{"row":73,"diameter":16,"members":5,"count":11,"totalCount":55,"totalLength":3055,"dims":[550,2505],"excluded":false},"1D1A+1D4":{"row":74,"diameter":16,"members":5,"count":22,"totalCount":110,"totalLength":3050,"dims":[1000,1730,320],"excluded":false},"1D2":{"row":75,"diameter":16,"members":5,"count":10,"totalCount":50,"totalLength":8450,"dims":[550,7900],"excluded":false},"1D3":{"row":76,"diameter":16,"members":5,"count":11,"totalCount":55,"totalLength":4140,"dims":[320,3500,320],"excluded":false},"1D4A":{"row":77,"diameter":16,"members":5,"count":11,"totalCount":55,"totalLength":8355,"dims":[550,7805],"excluded":false},"1D5":{"row":78,"diameter":16,"members":5,"count":10,"totalCount":50,"totalLength":6380,"dims":[550,5830],"excluded":false},"1E1":{"row":80,"diameter":16,"members":5,"count":4,"totalCount":20,"totalLength":3800,"dims":[3800],"excluded":false},"1E2":{"row":81,"diameter":16,"members":5,"count":4,"totalCount":20,"totalLength":3800,"dims":[3800],"excluded":false},"1E3":{"row":82,"diameter":10,"members":5,"count":14,"totalCount":70,"totalLength":1610,"dims":[420,270,115],"excluded":false},"1F1":{"row":84,"diameter":12,"members":5,"count":4,"totalCount":20,"totalLength":3460,"dims":[300,2860,300],"excluded":false},"1F2":{"row":85,"diameter":12,"members":5,"count":2,"totalCount":10,"totalLength":7150,"dims":[1170,5980],"excluded":false},"1F3":{"row":86,"diameter":12,"members":5,"count":2,"totalCount":10,"totalLength":8520,"dims":[1190,7330],"excluded":false},"1F4-1":{"row":87,"diameter":12,"members":5,"count":2,"totalCount":10,"totalLength":3055,"dims":[300,2455,300],"excluded":false},"1F4-2":{"row":88,"diameter":12,"members":5,"count":2,"totalCount":10,"totalLength":8355,"dims":[300,7755,300],"excluded":false},"1F5-1":{"row":89,"diameter":12,"members":5,"count":1,"totalCount":5,"totalLength":3660,"dims":[300,3060,300],"excluded":false},"1F5-2":{"row":90,"diameter":12,"members":5,"count":1,"totalCount":5,"totalLength":3880,"dims":[300,3280,300],"excluded":false},"1F6-1":{"row":91,"diameter":12,"members":1,"count":2,"totalCount":2,"totalLength":1974,"dims":[300,1374,300],"excluded":false},"1F6-2":{"row":92,"diameter":12,"members":1,"count":2,"totalCount":2,"totalLength":1871,"dims":[300,1271,300],"excluded":false},"1F6-3":{"row":93,"diameter":12,"members":1,"count":2,"totalCount":2,"totalLength":1767,"dims":[300,1167,300],"excluded":false},"1F6-4":{"row":94,"diameter":12,"members":1,"count":2,"totalCount":2,"totalLength":1663,"dims":[300,1063,300],"excluded":false},"1F6-5":{"row":95,"diameter":12,"members":1,"count":2,"totalCount":2,"totalLength":1560,"dims":[300,960,300],"excluded":false},"1F6-6":{"row":96,"diameter":12,"members":1,"count":2,"totalCount":2,"totalLength":1456,"dims":[300,856,300],"excluded":false},"1F6-7":{"row":97,"diameter":12,"members":1,"count":2,"totalCount":2,"totalLength":1353,"dims":[300,753,300],"excluded":false},"1F6-8":{"row":98,"diameter":12,"members":1,"count":2,"totalCount":2,"totalLength":1250,"dims":[300,650,300],"excluded":false},"1H1":{"row":99,"diameter":16,"members":5,"count":36,"totalCount":180,"totalLength":2170,"dims":[350,535,400],"excluded":true}};
+const schedule47={"1A1":{"row":20,"diameter":16,"members":2,"count":20,"totalCount":40,"totalLength":2470,"dims":[510,1960],"excluded":false},"1A2":{"row":21,"diameter":16,"members":2,"count":13,"totalCount":26,"totalLength":8070,"dims":[350,2265,2840,350],"excluded":false},"1A4":{"row":22,"diameter":16,"members":2,"count":20,"totalCount":40,"totalLength":7785,"dims":[510,7275],"excluded":false},"1A6-1":{"row":24,"diameter":16,"members":2,"count":1,"totalCount":2,"totalLength":7930,"dims":[350,2043,3144,350],"excluded":false},"1A6-2":{"row":25,"diameter":16,"members":2,"count":1,"totalCount":2,"totalLength":7777,"dims":[350,1821,3435,350],"excluded":false},"1A6-3":{"row":26,"diameter":16,"members":2,"count":1,"totalCount":2,"totalLength":7624,"dims":[350,1599,3726,350],"excluded":false},"1A6-4":{"row":27,"diameter":16,"members":2,"count":1,"totalCount":2,"totalLength":7472,"dims":[350,1377,4018,350],"excluded":false},"1A6-5":{"row":28,"diameter":16,"members":2,"count":1,"totalCount":2,"totalLength":7319,"dims":[350,1155,4309,350],"excluded":false},"1A6-6":{"row":29,"diameter":16,"members":2,"count":1,"totalCount":2,"totalLength":7166,"dims":[350,933,4600,350],"excluded":false},"1A6-7":{"row":30,"diameter":16,"members":2,"count":1,"totalCount":2,"totalLength":7037,"dims":[350,745,4847,350],"excluded":false},"1A5":{"row":33,"diameter":16,"members":2,"count":9,"totalCount":18,"totalLength":5854,"dims":[320,1532,2150],"excluded":false},"1A3-1":{"row":35,"diameter":16,"members":2,"count":1,"totalCount":2,"totalLength":6921,"dims":[1972,2977,1972],"excluded":false},"1A3-2":{"row":36,"diameter":16,"members":2,"count":1,"totalCount":2,"totalLength":7344,"dims":[2077,3190,2077],"excluded":false},"1A3-3":{"row":37,"diameter":16,"members":2,"count":1,"totalCount":2,"totalLength":7769,"dims":[2183,3403,2183],"excluded":false},"1A3-4":{"row":38,"diameter":16,"members":2,"count":1,"totalCount":2,"totalLength":8192,"dims":[2288,3616,2288],"excluded":false},"1A3-5":{"row":39,"diameter":16,"members":2,"count":1,"totalCount":2,"totalLength":8617,"dims":[2394,3829,2394],"excluded":false},"1A3-6":{"row":40,"diameter":16,"members":2,"count":1,"totalCount":2,"totalLength":9042,"dims":[2500,4042,2500],"excluded":false},"1A3-7":{"row":41,"diameter":16,"members":2,"count":1,"totalCount":2,"totalLength":9465,"dims":[2605,4255,2605],"excluded":false},"1A3-8":{"row":42,"diameter":16,"members":2,"count":1,"totalCount":2,"totalLength":9890,"dims":[2711,4468,2711],"excluded":false},"1A3-9":{"row":43,"diameter":16,"members":2,"count":1,"totalCount":2,"totalLength":10313,"dims":[2816,4681,2816],"excluded":false},"1B1+1B6":{"row":45,"diameter":16,"members":2,"count":51,"totalCount":102,"totalLength":4000,"dims":[550,2900,550],"excluded":false},"1B3":{"row":46,"diameter":16,"members":2,"count":14,"totalCount":28,"totalLength":2300,"dims":[400,1900],"excluded":false},"1B4":{"row":47,"diameter":16,"members":2,"count":14,"totalCount":28,"totalLength":4126,"dims":[1000,1525,601,1000],"excluded":false},"1B4-2":{"row":48,"diameter":16,"members":2,"count":6,"totalCount":12,"totalLength":3126,"dims":[1000,1525,601],"excluded":false},"1B5":{"row":49,"diameter":16,"members":2,"count":6,"totalCount":12,"totalLength":3610,"dims":[1710,1900],"excluded":false},"1B6-1":{"row":51,"diameter":16,"members":2,"count":2,"totalCount":4,"totalLength":2915,"dims":[1000,1314,601],"excluded":false},"1B6-2":{"row":52,"diameter":16,"members":2,"count":2,"totalCount":4,"totalLength":2724,"dims":[1000,1123,601],"excluded":false},"1B6-3":{"row":53,"diameter":16,"members":2,"count":2,"totalCount":4,"totalLength":2534,"dims":[1000,933,601],"excluded":false},"1B6-4":{"row":54,"diameter":16,"members":2,"count":2,"totalCount":4,"totalLength":2343,"dims":[1000,742,601],"excluded":false},"1B6-5":{"row":55,"diameter":16,"members":2,"count":2,"totalCount":4,"totalLength":2152,"dims":[1000,551,601],"excluded":false},"1B6-6":{"row":56,"diameter":16,"members":2,"count":2,"totalCount":4,"totalLength":1962,"dims":[1000,361,601],"excluded":false},"1B6-7":{"row":57,"diameter":16,"members":2,"count":2,"totalCount":4,"totalLength":1771,"dims":[1000,170,601],"excluded":false},"1B7-1":{"row":59,"diameter":16,"members":2,"count":2,"totalCount":4,"totalLength":3597,"dims":[1592,2005],"excluded":false},"1B7-2":{"row":60,"diameter":16,"members":2,"count":2,"totalCount":4,"totalLength":3578,"dims":[1448,2130],"excluded":false},"1B7-3":{"row":61,"diameter":16,"members":2,"count":2,"totalCount":4,"totalLength":3560,"dims":[1305,2255],"excluded":false},"1B7-4":{"row":62,"diameter":16,"members":2,"count":2,"totalCount":4,"totalLength":3541,"dims":[1161,2380],"excluded":false},"1B7-5":{"row":63,"diameter":16,"members":2,"count":2,"totalCount":4,"totalLength":3522,"dims":[1017,2505],"excluded":false},"1B7-6":{"row":64,"diameter":16,"members":2,"count":2,"totalCount":4,"totalLength":3503,"dims":[873,2630],"excluded":false},"1B7-7":{"row":65,"diameter":16,"members":2,"count":2,"totalCount":4,"totalLength":3484,"dims":[729,2755],"excluded":false},"1C1+1C6":{"row":68,"diameter":16,"members":2,"count":72,"totalCount":144,"totalLength":3800,"dims":[450,2900,450],"excluded":false},"1C3A":{"row":70,"diameter":16,"members":2,"count":15,"totalCount":30,"totalLength":3330,"dims":[1300,1710,320],"excluded":false},"1C4A":{"row":71,"diameter":16,"members":2,"count":15,"totalCount":30,"totalLength":2870,"dims":[320,2200,350],"excluded":false},"1D1":{"row":73,"diameter":16,"members":2,"count":11,"totalCount":22,"totalLength":3015,"dims":[550,2465],"excluded":false},"1D1A+1D4":{"row":74,"diameter":16,"members":2,"count":22,"totalCount":44,"totalLength":3050,"dims":[1000,1730,320],"excluded":false},"1D2":{"row":75,"diameter":16,"members":2,"count":10,"totalCount":20,"totalLength":8450,"dims":[550,7900],"excluded":false},"1D3":{"row":76,"diameter":16,"members":2,"count":11,"totalCount":22,"totalLength":4140,"dims":[320,3500,320],"excluded":false},"1D4A":{"row":77,"diameter":16,"members":2,"count":11,"totalCount":22,"totalLength":8315,"dims":[550,7765],"excluded":false},"1D5":{"row":78,"diameter":16,"members":2,"count":10,"totalCount":20,"totalLength":6380,"dims":[550,5830],"excluded":false},"1E1":{"row":80,"diameter":16,"members":2,"count":4,"totalCount":8,"totalLength":3800,"dims":[3800],"excluded":false},"1E2":{"row":81,"diameter":16,"members":2,"count":4,"totalCount":8,"totalLength":3800,"dims":[3800],"excluded":false},"1E3":{"row":82,"diameter":10,"members":2,"count":14,"totalCount":28,"totalLength":1590,"dims":[410,270,115],"excluded":false},"1F1":{"row":84,"diameter":12,"members":2,"count":4,"totalCount":8,"totalLength":3460,"dims":[300,2860,300],"excluded":false},"1F2":{"row":85,"diameter":12,"members":2,"count":2,"totalCount":4,"totalLength":7150,"dims":[1170,5980],"excluded":false},"1F3":{"row":86,"diameter":12,"members":2,"count":2,"totalCount":4,"totalLength":8520,"dims":[1190,7330],"excluded":false},"1F4-1":{"row":87,"diameter":12,"members":2,"count":2,"totalCount":4,"totalLength":3055,"dims":[300,2455,300],"excluded":false},"1F4-2":{"row":88,"diameter":12,"members":2,"count":2,"totalCount":4,"totalLength":8355,"dims":[300,7755,300],"excluded":false},"1F5-1":{"row":89,"diameter":12,"members":2,"count":1,"totalCount":2,"totalLength":3660,"dims":[300,3060,300],"excluded":false},"1F5-2":{"row":90,"diameter":12,"members":2,"count":1,"totalCount":2,"totalLength":3880,"dims":[300,3280,300],"excluded":false},"1F6-1":{"row":91,"diameter":12,"members":2,"count":2,"totalCount":4,"totalLength":1974,"dims":[300,1374,300],"excluded":false},"1F6-2":{"row":92,"diameter":12,"members":2,"count":2,"totalCount":4,"totalLength":1871,"dims":[300,1271,300],"excluded":false},"1F6-3":{"row":93,"diameter":12,"members":2,"count":2,"totalCount":4,"totalLength":1767,"dims":[300,1167,300],"excluded":false},"1F6-4":{"row":94,"diameter":12,"members":2,"count":2,"totalCount":4,"totalLength":1663,"dims":[300,1063,300],"excluded":false},"1F6-5":{"row":95,"diameter":12,"members":2,"count":2,"totalCount":4,"totalLength":1560,"dims":[300,960,300],"excluded":false},"1F6-6":{"row":96,"diameter":12,"members":2,"count":2,"totalCount":4,"totalLength":1456,"dims":[300,856,300],"excluded":false},"1F6-7":{"row":97,"diameter":12,"members":2,"count":2,"totalCount":4,"totalLength":1353,"dims":[300,753,300],"excluded":false},"1F6-8":{"row":98,"diameter":12,"members":2,"count":2,"totalCount":4,"totalLength":1250,"dims":[300,650,300],"excluded":false},"1H1":{"row":99,"diameter":16,"members":2,"count":36,"totalCount":72,"totalLength":2170,"dims":[350,535,400],"excluded":true}};
+const activeSpecs=()=>variant===2?schedule47:scheduleSpecs;
+const activeSpec=mark=>activeSpecs()[mark];
+function syncVariantLabels(){
+ for(const node of document.querySelectorAll('[data-dg]'))node.hidden=Number(node.dataset.dg)!==variant;
+ const link=document.getElementById('bbsLink');
+ link.setAttribute('href',variant===2?"https://drive.google.com/file/d/1J5Uy0XeY8zt0sG7z3Z5hjKWWZ53LgpZs/view?usp=drivesdk":"https://drive.google.com/file/d/1eiIqIy8sQAUG3-zAMw7X28c407U3RhQm/view?usp=drivesdk");
+ document.getElementById('dgReviewBadge').hidden=variant!==2;
+}
+// Map BBS segment columns into installation-path order. Lengths live only in scheduleRows.
+const segmentOrder={
+ '1A5':[0,1,2,1,0],'1A1':[0,1],'1A2':[0,1,2,1,3],'1A4':[1,0],
+ ...Object.fromEntries(Array.from({length:7},(_,i)=>['1B6-'+(i+1),[0,1,2]])),
+ ...Object.fromEntries(Array.from({length:7},(_,i)=>['1B7-'+(i+1),[0,1]])),
+ ...Object.fromEntries(Array.from({length:7},(_,i)=>['1A6-'+(i+1),[0,1,2,1,3]])),
+ '1B1':[0,1,2],'1B6':[0,1,2],'1B3':[0,1],'1B5':[0,1],'1B4':[0,1,2,3],'1B4-2':[0,1,2],
+ '1C1':[0,1,2],'1C6':[0,1,2],'1C3A':[0,1,2],'1C4A':[0,1,2],
+ '1D1':[0,1],'1D1A':[0,1,2],'1D4':[2,1,0],
+ '1D2':[0,1],'1D3':[0,1,2],'1D4A':[1,0],'1D5':[1,0],
+ '1E1':[0],'1E2':[0],'1E3':[2,0,1,0,1,2],
+ ...Object.fromEntries(Array.from({length:8},(_,i)=>['1F6-'+(i+1),[0,1,2]])),
+ '1F1':[0,1,2],'1F2':[0,1],'1F3':[0,1],'1F4-1':[0,1,2],'1F4-2':[0,1,2],'1F5-1':[0,1,2],'1F5-2':[0,1,2],
+ ...Object.fromEntries(Array.from({length:9},(_,i)=>['1A3-'+(i+1),[0,1,2]]))
+};
+const aliases={'1B1':'1B1+1B6','1B6':'1B1+1B6','1C1':'1C1+1C6','1C6':'1C1+1C6','1D1A':'1D1A+1D4','1D4':'1D1A+1D4'};
+function modeledBar(mark){
+ const spec=activeSpec(aliases[mark]??mark);
+ return Boolean(spec&&!spec.excluded);
+}
+function scheduledSegments(mark){
+ const row=activeSpec(aliases[mark]??mark), order=segmentOrder[mark];
+ if(!row||!order)throw Error('缺少 BBS 路径映射：'+mark);
+ const lengths=order.map(i=>row.dims[i]);
+ if(lengths.some(d=>!Number.isFinite(d)||d<=0))throw Error('BBS 分段尺寸无效：'+mark);
+ return lengths;
+}
+function placeBbs(points,lengths,anchor){
+ const next=[...points[anchor]];
+ const result=points.map(q=>[...q]);
+ for(const step of [-1,1]){
+  let pos=next;
+  for(let i=anchor;i+step>=0&&i+step<points.length;i+=step){
+   const d=points[i+step].map((v,k)=>v-points[i][k]);
+   const n=Math.hypot(...d);
+   pos=pos.map((v,k)=>v+d[k]*lengths[Math.min(i,i+step)]/n);
+   result[i+step]=pos;
+  }
+ }
+ return result;
+}
+function coverWarning(points,diameter,id){
+ const r=diameter/2;
+ for(let i=1;i<points.length;i++){
+  const a=points[i-1],b=points[i];
+  const count=Math.ceil(Math.hypot(...b.map((v,k)=>v-a[k]))/25)||1;
+  for(let j=0;j<=count;j++){
+   const [x,y,z]=a.map((v,k)=>v+(b[k]-v)*j/count);
+   const topZ=!(x>=2650&&x<=4650&&y<=500&&z>=-350)&&x>2650&&x<4650&&y<1550?-1350:0;
+   const zBottom=bottom(x,y);
+   if(y>=0&&y<=1550&&z>-1350&&z<0){
+    const wallDistance=x<=2650?2650-x:x>=4650?x-4650:Infinity;
+    if(wallDistance-r<cover.side-.1)return '井壁侧面净保护层不足 75 mm';
+   }
+   if(x>2650&&x<4650&&y>=1550&&z>-1350&&y-1550-r<cover.side-.1)
+    return '井后壁净保护层不足 75 mm';
+   const slopeFactor=zBottom< -700.01&&zBottom> -1899.99?Math.hypot(1,slope):1;
+   if(Math.min(x,12600-x,y,3050-y)-r<cover.side-.1)return '外侧净保护层不足 75 mm';
+   if((variant===1||z+700-r<cover.bottom-.1)&&(z-zBottom)/slopeFactor-r<cover.bottom-.1)return '底面净保护层不足 75 mm';
+   if(topZ-z-r<cover.top-.1)return '顶面净保护层不足 40 mm';
+  }
+ }
+ return '';
+}
+function addBar(id,mark,diameter,points){
+ if(!modeledBar(mark))return;
+ const bbsSizes=scheduledSegments(mark);
+ const sourceMark=mark;
+ const mergedD=["1D1A","1D4"].includes(mark);
+ const spec=activeSpec(aliases[mark]??mark);
+ const ref=[spec.row,spec.totalLength];
+ diameter=spec.diameter;
+ // Segment B spans the outer faces of the parallel legs in these BBS rows.
+ const outerWidthSegment=['1B1','1B6','1C1','1C6'].includes(mark)?1:null;
+ const sizes=bbsSizes.map((size,i)=>i===outerWidthSegment?size-diameter:size);
+ if(sizes.length!==points.length-1||sizes.some(size=>size<=0))throw Error('BBS 段数或尺寸与模型路径不一致：'+mark);
+ const applied=Boolean(sizes);
+ if(applied){
+  const anchors={'1A1':1,'1A2':2,'1A4':1,'1B3':1,'1B5':1,'1D1':1,'1D2':1,'1D4A':1,'1D5':1,'1D3':1,'1D1A':1,'1D4':2,'1C1':1,'1C6':1,'1C3A':1,'1B1':1,'1B6':1};
+  if(mark==='1E1'||mark==='1E2'){
+   points=points.map((q,i)=>[3650+(i?1:-1)*sizes[0]/2,q[1],q[2]]);
+  }else{
+   points=placeBbs(points,sizes,anchors[mark]??0);
+  }
+ }
+ if(mark==='1D3'||mark==='1A2'){
+  const i=mark==='1A2'?2:1;
+  const dx=3650-(points[i][0]+points[i+1][0])/2;
+  points=points.map(q=>[q[0]+dx,q[1],q[2]]);
+ }
+ const pathLength=bbsSizes.reduce((total,length)=>total+length,0);
+ const totalMismatch=Math.abs(pathLength-ref[1])>0.01?'BBS 总长 '+ref[1]+' mm，Shape 各段合计 '+pathLength+' mm。':'';
+ const warning=[coverWarning(points,diameter,id),totalMismatch].filter(Boolean).join(' ');
+
+ if(mark==="1C6"||mark==="1C1")mark=mergedCMark;
+ if(mergedD){if(mark==="1D4")points=points.slice().reverse();mark=mergedDMark;}
+ if(mark==="1B6"||mark==="1B1")mark=mergedBMark;
+ const group=markIndex.get(mark)??[];
+ const bar={id,mark,diameter,points:points.map(mirror),piece:group.length+1,applied,sourceMark,outerWidthSegment,expectedSizes:mergedD&&sourceMark==="1D4"?sizes.slice().reverse():sizes,ref,warning};
+ group.push(bar);
+ markIndex.set(mark,group);
+ bars.push(bar);
+}
+function addEdge(points){edges.push(points.map(mirror));}
+function panel(points){
+ faces.push(points.map(mirror));
+ addEdge([...points,points[0]]);
+}
+function sampleProfile(a,b,candidates,pointAt){
+ const x=[a,...candidates.filter(v=>v>a&&v<b),b].sort((u,v)=>u-v);
+ return x.map(pointAt);
+}
+function profileX(y,zOffset,a=83,b=12517){
+ const floor=bottom(3650,y);
+ const d=(floor+700)/-slope;
+ return sampleProfile(a,b,[1150,1150+d,6150-d,6150],x=>p(x,y,bottom(x,y)+zOffset));
+}
+function profileY(x,zOffset,a=83,b=2967){
+ const floor=bottom(x,0);
+ return sampleProfile(a,b,[3050-(floor+700)/-slope],y=>p(x,y,bottom(x,y)+zOffset));
+}
+function hooked(points,first,last){
+ const a=points[0], b=points.at(-1);
+ return [...(first?[[a[0],a[1],a[2]+first]]:[]),...points,...(last?[[b[0],b[1],b[2]+last]]:[])];
+}
+function concrete(){
+ panel([p(0,0,0),p(2650,0,0),p(2650,3050,0),p(0,3050,0)]);
+ panel([p(4650,0,0),p(12600,0,0),p(12600,3050,0),p(4650,3050,0)]);
+ panel([p(2650,1550,0),p(4650,1550,0),p(4650,3050,0),p(2650,3050,0)]);
+ panel([p(2650,0,-1350),p(4650,0,-1350),p(4650,1550,-1350),p(2650,1550,-1350)]);
+ for(const x of [2650,4650])panel([p(x,0,0),p(x,1550,0),p(x,1550,-1350),p(x,0,-1350)]);
+ panel([p(2650,1550,0),p(4650,1550,0),p(4650,1550,-1350),p(2650,1550,-1350)]);
+ const a=2650,b=4650,w=500,h=-350;
+ panel([p(a,0,0),p(b,0,0),p(b,w,0),p(a,w,0)]);
+ panel([p(a,0,h),p(b,0,h),p(b,w,h),p(a,w,h)]);
+ for(const x of [a,b])panel([p(x,0,0),p(x,w,0),p(x,w,h),p(x,0,h)]);
+ for(const y of [0,w])panel([p(a,y,0),p(b,y,0),p(b,y,h),p(a,y,h)]);
+ const left=1150+1200/slope,right=6150-1200/slope,back=3050-1200/slope;
+ for(const edge of [profileX(0,0,0,12600),profileX(3050,0,0,12600),profileY(left,0,0,3050),profileY(right,0,0,3050),profileX(back,0,left,right)])addEdge(edge);
+ for(const x of [0,12600])panel([p(x,0,0),p(x,3050,0),p(x,3050,-700),p(x,0,-700)]);
+ addEdge([p(0,0,0),p(2650,0,0),p(2650,0,-1350),p(4650,0,-1350),p(4650,0,0),p(12600,0,0)]);
+ for(const x of [left,right])addEdge([p(x,0,-1900),p(x,back,-1900)]);
+}
+
+const minBarGap=1;
+const sub3=(a,b)=>a.map((x,i)=>x-b[i]);
+const dot3=(a,b)=>a.reduce((sum,x,i)=>sum+x*b[i],0);
+function segmentDistance(a,b,c,d){
+ const u=sub3(b,a),v=sub3(d,c),w=sub3(a,c);
+ const uu=dot3(u,u),vv=dot3(v,v),uv=dot3(u,v),uw=dot3(u,w),vw=dot3(v,w);
+ const clamp=t=>Math.max(0,Math.min(1,t));
+ const candidates=[[0,clamp(vw/(vv||1))],[1,clamp((vw+uv)/(vv||1))],[clamp(-uw/(uu||1)),0],[clamp((uv-uw)/(uu||1)),1]];
+ const det=uu*vv-uv*uv;
+ if(det>1e-10*uu*vv){
+  const t=(uv*vw-vv*uw)/det, q=(uu*vw-uv*uw)/det;
+  if(t>=0&&t<=1&&q>=0&&q<=1)candidates.push([t,q]);
+ }
+ return Math.min(...candidates.map(([t,q])=>Math.hypot(...w.map((x,i)=>x+t*u[i]-q*v[i]))));
+}
+function barSegments(points){
+ return points.slice(1).map((b,i)=>{
+  const a=points[i];
+  return {a,b,min:a.map((v,k)=>Math.min(v,b[k])),max:a.map((v,k)=>Math.max(v,b[k]))};
+ });
+}
+function clearanceGap(a,b){
+ const radii=(a.diameter+b.diameter)/2, limit=radii+minBarGap;
+ let gap=Infinity;
+ for(const x of a.segments)for(const y of b.segments){
+  if(x.min.some((n,k)=>n>y.max[k]+limit||y.min[k]>x.max[k]+limit))continue;
+  gap=Math.min(gap,segmentDistance(x.a,x.b,y.a,y.b)-radii);
+ }
+ return gap;
+}
+function checkBarClearance(){
+ for(const bar of bars)bar.segments=barSegments(bar.points);
+ // A small transverse shift may be accepted only if it clears every modeled neighbor.
+ for(const bar of variant===1?(markIndex.get("1A2")||[]):[]){
+  const neighbors=bars.filter(other=>other!==bar);
+  if(neighbors.every(other=>clearanceGap(bar,other)>=minBarGap-1e-7))continue;
+  for(const dy of [1,-1,2,-2,3,-3,4,-4,5,-5]){
+   const points=bar.points.map(([x,y,z])=>[x,y+dy,z]);
+   const candidate={...bar,points,segments:barSegments(points)};
+   if(coverWarning(points,bar.diameter,bar.id))continue;
+   if(neighbors.every(other=>clearanceGap(candidate,other)>=minBarGap-1e-7)){
+    Object.assign(bar,candidate);break;
+   }
+  }
+ }
+ const conflicts=new Map();
+ let overlaps=0,close=0;
+ const note=(bar,other,gap)=>{
+  if(!conflicts.has(bar))conflicts.set(bar,new Map());
+  const pairs=conflicts.get(bar);
+  pairs.set(other.mark,Math.min(gap,pairs.get(other.mark)??Infinity));
+ };
+ for(let i=0;i<bars.length;i++)for(let j=i+1;j<bars.length;j++){
+  const a=bars[i],b=bars[j],gap=clearanceGap(a,b);
+  if(gap>=minBarGap-1e-7)continue;
+  if(gap< -1e-7)overlaps++;else close++;
+  note(a,b,gap);note(b,a,gap);
+ }
+ for(const [bar,pairs] of conflicts){
+  const examples=[...pairs].sort((a,b)=>a[1]-b[1]).slice(0,4).map(([mark,gap])=>mark+' '+(gap<0?'重叠 '+(-gap).toFixed(2):'净距 '+gap.toFixed(2))+' mm');
+  bar.warning=[bar.warning,'净距不足 1 mm：'+examples.join('；')+'。'].filter(Boolean).join(' ');
+ }
+ const status=document.getElementById('clearanceStatus');
+ status.textContent=(variant===2?'净距按钢筋直径及实际坐标核对。':'按钢筋直径核对外表面，最小净距 1 mm。1B6、1B1 与 1C6、1C1 同侧相向端钩已横向错开，按实际坐标检查。')+(overlaps||close?'当前仍有 '+overlaps+' 对重叠、'+close+' 对净距不足，可开启整根警示查看。':'当前已建模钢筋通过净距核对。');
+}
+
+function buildSideFace(){
+ // T12 centers are inward of the adjacent T16 vertical reinforcement.
+ const near=98, far=2952, leftEnd=111, rightEnd=12489;
+ for(const z of [-260,-445]){
+  const [hookA,width,hookC]=scheduledSegments('1F1');
+  const start=(3050-width)/2, end=start+width;
+  const endZ=z-14;
+  for(const [x,direction] of [[98,1],[12502,-1]])
+   addBar('side','1F1',12,[p(x+hookA*direction,start,endZ),p(x,start,endZ),p(x,end,endZ),p(x+hookC*direction,end,endZ)]);
+
+  const [leftHook,leftRun]=scheduledSegments('1F3');
+  const [rightHook,rightRun]=scheduledSegments('1F2');
+  addBar('side','1F3',12,[p(leftEnd,far-leftHook,z),p(leftEnd,far,z),p(leftEnd+leftRun,far,z)]);
+  const lapY=far-13;
+  addBar('side','1F2',12,[p(rightEnd,lapY-rightHook,z),p(rightEnd,lapY,z),p(rightEnd-rightRun,lapY,z)]);
+
+  for(const [key,x,direction] of [['1F4-1',leftEnd,1],['1F4-2',rightEnd,-1]]){
+   const [hook,width,returnHook]=scheduledSegments(key);
+   const end=x+direction*width;
+   addBar('side',key,12,[p(x,near+hook,z),p(x,near,z),p(end,near,z),p(end,near+returnHook,z)]);
+  }
+ }
+ for(const [key,z] of [['1F5-1',variant===2?-1680:-1700],['1F5-2',-1545]]){
+  const [hookA,width,hookC]=scheduledSegments(key);
+  const left=3650-width/2,right=3650+width/2;
+  addBar('side',key,12,[p(left,near+hookA,z),p(left,near,z),p(right,near,z),p(right,near+hookC,z)]);
+ }
+}
+function build(){
+ bars=[];edges=[];faces=[];markIndex.clear();concrete();
+ syncVariantLabels();
+ const dg47=variant===2;
+ const mark=code=>'1'+code;
+ const outside=centerOffset('side',16),top2=-centerOffset('top',16),top=top2-(dg47?17:16),low=-1350+top2,low2=low-(dg47?17:16);
+ const pitWallLeft=2650-outside,pitWallRight=4650+outside;
+ const pitBarBottom=-1900+centerOffset('bottom',16);
+ const pitBarTop=pitBarBottom+scheduledSegments('1D1A')[1];
+ const yFull=Array.from({length:20},(_,i)=>outside+(dg47?17:0)+i*150);
+ const platformBottom=dg47?-600:-601;
+ for(const y of yFull){
+  addBar('B2',mark('A1'),16,hooked([p(outside,y,platformBottom),p(2050,y,platformBottom)],235,0));
+  addBar('B2',mark('A4'),16,hooked([p(5250,y,platformBottom),p(12517,y,platformBottom)],0,235));
+ }
+ for(const y of fit(99,1940,13)){
+  const z=bottom(3650,y)+109;
+  const startZ=-99;
+  const left=slopeX(startZ,true),right=slopeX(startZ,false);
+  addBar('B2',mark('A2'),16,[p(left-650,y,startZ),p(left,y,startZ),p(slopeX(z,true),y,z),p(slopeX(z,false),y,z),p(right,y,startZ),p(right+650,y,startZ)]);
+ }
+ for(const [i,edgeDistance] of [960,810,660,510,360,210,83].entries()){
+  const mark='1A6-'+(i+1);
+  const [A,B,C,,D]=scheduledSegments(mark);
+  const y=3050-edgeDistance, upper=-99;
+  const run=B/Math.hypot(1,slope), lower=upper-run*slope;
+  const left=3650-C/2,right=3650+C/2;
+  addBar('a6Taper',mark,16,[p(left-run-A,y,upper),p(left-run,y,upper),p(left,y,lower),p(right,y,lower),p(right+run,y,upper),p(right+run+D,y,upper)]);
+ }
+ for(let i=1;i<=9;i++){
+  const key='1A3-'+i;
+  const [leftLeg,span,rightLeg]=scheduledSegments(key);
+  // Recover the CAD span for the station; the installed span is the BBS value.
+  const y=3050-(5000-(span+2*75))/2;
+  const z=bottom(3650,y)+slopeCover+16;
+  const left=3650-span/2,right=3650+span/2;
+  addBar('pitOuter',key,16,[p(left,y-leftLeg,z),p(left,y,z),p(right,y,z),p(right,y-rightLeg,z)]);
+ }
+ for(const [start,count] of [[83,8],[6150,43]]){
+  for(let i=0;i<count;i++){
+   const x=start+i*150;
+   addBar('B1',start===83?'1B1':'1B6',16,hooked(profileY(x,83),235,235));
+   addBar('T2',start===83?'1C1':'1C6',16,hooked([p(x+17,83,top2),p(x+17,2967,top2)],-235,-235));
+  }
+ }
+ // Preserve the existing stations and fill each gap up to the pit edge.
+ for(const [mark,from,to,intervals] of [['1C1',1150,2650-centerOffset('side',16),10],['1C6',6167,4650+centerOffset('side',16),11]]){
+  for(let i=1;i<=intervals;i++){
+   const x=from+(to-from)*i/intervals;
+   addBar('T2',mark,16,hooked([p(x,83,top2),p(x,2967,top2)],-235,-235));
+  }
+ }
+ const existingB4=fit(2650+23,4650-23,14);
+ for(const x of existingB4)addBar('B1','1B3',16,hooked(profileY(x,83,83,1770),230,0));
+ const [a,b,c,d]=scheduledSegments('1B4');
+ const yEdge=2967,bottomZ=-1817;
+ const dy=b/Math.hypot(1,slope),kneeZ=bottomZ+dy*slope;
+ const b4Stations=[...Array.from({length:3},(_,i)=>existingB4[0]-(3-i)*150),
+  ...existingB4,...Array.from({length:3},(_,i)=>existingB4.at(-1)+(i+1)*150)];
+ for(const x of b4Stations){
+  const lapX=x+17;
+  const original=existingB4.includes(x);
+  const points=[p(lapX,yEdge-dy-a,bottomZ),p(lapX,yEdge-dy,bottomZ),p(lapX,yEdge,kneeZ),p(lapX,yEdge,kneeZ+c)];
+  if(original)points.push(p(lapX,yEdge-d,kneeZ+c));
+  else{
+   const [up,length]=scheduledSegments('1B5');
+   addBar('B1','1B5',16,[p(x,83,bottomZ+up),p(x,83,bottomZ),p(x,83+length,bottomZ)]);
+  }
+  addBar('B1',original?'1B4':'1B4-2',16,points);
+ }
+ // Keep the V47 trial stations while shortening B from its lower end.
+ const slopeScale=Math.hypot(1,slope);
+ for(let i=1;i<=7;i++){
+  const mark='1B6-'+i;
+  const [A,B,C]=scheduledSegments(mark);
+  const run=B/slopeScale;
+  const lowerZ=kneeZ-run*slope;
+  const stationZ=kneeZ-(B+20)*slope/slopeScale;
+  const inset=(slopeCover-700-stationZ)/slope;
+  for(const x of [1150+inset,6150-inset]){
+   addBar('b6Taper',mark,16,[p(x,yEdge-run-A,lowerZ),p(x,yEdge-run,lowerZ),p(x,yEdge,kneeZ),p(x,yEdge,kneeZ+C)]);
+   const nextMark='1B7-'+i;
+   const [height,length]=scheduledSegments(nextMark);
+   const nextX=x+(x<3650?17:-17);
+   addBar('b7Taper',nextMark,16,[p(nextX,83,lowerZ+height),p(nextX,83,lowerZ),p(nextX,83+length,lowerZ)]);
+  }
+ }
+ for(const [i,y] of fit(83,1540,11).entries()){
+  const shortY=dg47?100+(1549-100)*i/10:y;
+  addBar('T1',mark('D1'),16,hooked([p(dg47?100:83,shortY,top),p(2400,shortY,top)],-250,0));
+  addBar('T1',mark('D1A'),16,[p(1260+20,y,pitBarTop+20),p(pitWallLeft+20,y,pitBarTop+20),p(pitWallLeft+20,y,pitBarBottom+20),p(2865+20,y,pitBarBottom+20)]);
+  const returnZ=-1040;
+  addBar('T1',mark('D3'),16,[p(slopeX(returnZ,true),y,returnZ),p(slopeX(low,true),y,low),p(slopeX(low,false),y,low),p(slopeX(returnZ,false),y,returnZ)]);
+  addBar('T1',mark('D4'),16,[p(4435-20,y,pitBarBottom+20),p(pitWallRight-20,y,pitBarBottom+20),p(pitWallRight-20,y,pitBarTop+20),p(6040-20,y,pitBarTop+20)]);
+  const hookY=dg47?fit(100,1549,11)[i]:100+150*i;
+  addBar('T1',mark('D4A'),16,hooked([p(4895,hookY,top),p(dg47?12500:12517,hookY,top)],0,-250));
+ }
+ for(const y of Array.from({length:10},(_,i)=>Math.min((dg47?1633:1632)+i*150,2950))){
+  addBar('T1',mark('D2'),16,hooked([p(83,y,-82.22657870086186),p(7888,y,-82.22657870086186)],-250,0));
+  addBar('T1',mark('D5'),16,hooked([p(6928,y-17,-82.22657870086186),p(12517,y-17,-82.22657870086186)],0,-250));
+ }
+ for(const x of fit(2575,4725,15)){
+  const wallTop=dg47?top2:top2-16;
+  addBar('T2','1C3A',16,[p(x+8,2460,wallTop),p(x+8,1550+outside,wallTop),p(x+8,1550+outside,-1775),p(x+8,1315,-1775)]);
+  const [slopeLength,span,hookLength]=scheduledSegments('1C4A');
+  const knee=83+span, run=slopeLength/Math.hypot(1,slope);
+  addBar('T2','1C4A',16,[p(x,knee+run,low2+run*slope),p(x,knee,low2),p(x,83,low2),p(x,83,low2-hookLength)]);
+ }
+ const [hook,leg,base]=scheduledSegments('1A5');
+ const left=3650-base/2,right=3650+base/2,back=1550+outside+17,front=back-leg;
+ for(const z of fit(-1281,-81,scheduleSpecs['1A5'].count)){
+  addBar('wall','1A5',16,[p(left-hook,front,z),p(left,front,z),p(left,back,z),p(right,back,z),p(right,front,z),p(right+hook,front,z)]);
+ }
+ // Run each T12 side bar parallel to 1F4-2, beside the 1A5 end hooks.
+ const sideY=front-(16+12)/2-1;
+ const wallFaceOffset=centerOffset('side',16)+15;
+ const highestF6=-546;
+ const lowestSpan=scheduledSegments('1F6-7')[1];
+ const outerHookX=2650-wallFaceOffset-lowestSpan;
+ const lowestF6=bottom(outerHookX,sideY)+centerOffset('bottom',12)*Math.hypot(1,slope);
+ const f6Spacing=(highestF6-lowestF6)/6;
+ for(let i=1;i<=8;i++){
+  const mark='1F6-'+i;
+  const [hookA,length,hookC]=scheduledSegments(mark);
+  const coverZ=bottom(2650-wallFaceOffset-length,sideY)+centerOffset('bottom',12)*Math.hypot(1,slope);
+  const z=i===8?Math.max(highestF6-(i-1)*f6Spacing,coverZ):highestF6-(i-1)*f6Spacing;
+  for(const [x,dir] of [[2650-wallFaceOffset,-1],[4650+wallFaceOffset,1]]){
+   const end=x+dir*length;
+   addBar('f6Taper',mark,12,[p(x,sideY+hookA,z),p(x,sideY,z),p(end,sideY,z),p(end,sideY+hookC,z)]);
+  }
+ }
+ buildSideFace();
+ for(const z of (dg47?[-75,-292]:[-58,-292]))for(const y of (dg47?fit(101,399,4):fit(88,442,4)))
+  addBar('beam',z===-292?'1E1':'1E2',16,[p(1480,y,z),p(5820,y,z)]);
+ for(const x of nominal(2675,4625,150)){
+  const [A,B,C]=activeSpec('1E3').dims,y=250-A/2,z=-45,k=C/Math.sqrt(2);
+  addBar('beam','1E3',10,[p(x,y+k,z-k),p(x,y,z),p(x,y+A,z),p(x,y+A,z-B),p(x,y,z-B),p(x,y,z),p(x,y+k,z-k)]);
+ }
+
+ checkBarClearance();
+ refreshMarks();
+ auditRefresh();
+ schedule();
+}
+const order=Object.fromEntries(groups.map((g,i)=>[g.id,i]));
+const move={T1:1,T2:.6,B1:-.6,b6Taper:-.6,b7Taper:-.6,B2:-.25,a6Taper:-.25,wall:0,pitOuter:-.25,side:0,f6Taper:0,beam:1.25};
+function basis(){
+ if(['front','back','left','right','bottom'].includes(mode))return q=>{
+  const x=q[0]-6300,y=q[1]-1525,z=q[2]+900;
+  if(mode==='front')return [x,-z,-y];if(mode==='back')return [-x,-z,y];
+  if(mode==='left')return [-y,-z,-x];if(mode==='right')return [y,-z,x];return [x,y,-z];
+ };
+ if(mode==='top')return q=>[q[0]-6300,1525-q[1],q[2]];
+ if(mode==='a')return q=>[q[0]-6300,-(q[2]+900),-q[1]];
+ if(mode==='b')return q=>[(variant===2?q[1]:3050-q[1])-1525,-(q[2]+900),-q[0]];
+ const c=Math.cos(yaw),s=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+ return ([x,y,z])=>{
+  x-=orbitPivot[0];y-=orbitPivot[1];z-=orbitPivot[2];
+  const u=c*x-s*y,v=s*x+c*y;
+  return [u+orbitOffset[0],-cp*z-sp*v+orbitOffset[1],cp*v-sp*z+orbitOffset[2]];
+ };
+}
+function schedule(){
+ if(!drawPending){drawPending=true;requestAnimationFrame(()=>{drawPending=false;draw();});}
+}
+const measureMode=document.getElementById('measureMode');
+const measureResult=document.getElementById('measureResult');
+let measureHover=null;
+let measureFrame=null, measurePoints=[], measureGeometry=null;
+const measureCount={linear:2,aligned:2,angle:3};
+function clearMeasurement(){
+ measurePoints=[];measureGeometry=null;measureResult.textContent='';schedule();
+}
+function measurementEnabled(){return mode!=='iso'&&!Number(explode.value);}
+function syncMeasurementControls(){
+ const enabled=measurementEnabled();measureMode.disabled=!enabled;
+ document.getElementById('measureClear').disabled=!enabled;
+ measureMode.title=enabled?'在当前画面平面取点测量，自动吸附':'三维视角或分层展开时不可测量';
+ if(!enabled){measureMode.value='';measurePoints=[];measureGeometry=null;measureHover=null;measureResult.textContent='';}
+ const active=!!measureMode.value;
+ touchScene.dataset.measuring=String(active);
+ panelButtons.measure.disabled=!enabled;
+ panelButtons.measure.title=enabled?'平面测量':'请先切换到剖面或正投影视图';
+ panelButtons.measure.setAttribute('aria-pressed',String(active||touchPanel==='measure'));
+ if(!enabled&&touchPanel==='measure')setTouchPanel('');
+}
+measureMode.onchange=()=>{
+ clearMeasurement();syncMeasurementControls();
+ if(touchPanel==='measure'&&measureMode.value)setTouchPanel('');
+ schedule();
+};
+
+document.getElementById('measureClear').onclick=clearMeasurement;
+function measurement(kind,points){
+ const [a,b,c]=points;const distance=(p,q)=>Math.hypot(q[0]-p[0],q[1]-p[1]);
+ if(kind==='linear'||kind==='aligned')return {value:distance(a,b),line:[a,b]};
+ if(kind==='angle'){
+  if(distance(a,b)<1e-6||distance(b,c)<1e-6)return null;
+  const t=Math.atan2(a[1]-b[1],a[0]-b[0]),u=Math.atan2(c[1]-b[1],c[0]-b[0]);
+  const sweep=Math.atan2(Math.sin(u-t),Math.cos(u-t));
+  return {value:Math.abs(sweep)*180/Math.PI,unit:'°',line:points,center:b,rad:Math.min(distance(a,b),distance(b,c))*.28,start:t,sweep};
+ }
+ return null;
+}
+function snapMeasure(x,y,frame){
+ let px=x,py=y,best=11;
+ {
+  const lines=[...screenBars,...frame.concrete];
+  for(const {a,b} of lines)for(const q of [a,b]){
+   const d=Math.hypot(x-q[0],y-q[1]);if(d<best){best=d;[px,py]=q;}
+  }
+  if(best===11)for(const {a,b} of lines){
+   const dx=b[0]-a[0],dy=b[1]-a[1],norm=dx*dx+dy*dy;
+   const t=norm?Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/norm)):0;
+   const q=[a[0]+dx*t,a[1]+dy*t],d=Math.hypot(x-q[0],y-q[1]);
+   if(d<best){best=d;[px,py]=q;}
+  }
+ }
+ return best<11?[px,py]:null;
+}
+function measureAt(x,y){
+ const frame=measureFrame,kind=measureMode.value;
+ if(!frame?.valid||!measurementEnabled()||!measureCount[kind])return;
+ if(measurePoints.length===measureCount[kind]){measurePoints=[];measureGeometry=null;}
+ const [px,py]=snapMeasure(x,y,frame)||[x,y];
+ measurePoints.push([(px-frame.x)/frame.scale,(py-frame.y)/frame.scale]);
+ if(measurePoints.length===measureCount[kind]){
+  measureGeometry=measurement(kind,measurePoints);
+  measureResult.textContent=measureGeometry?mm.format(measureGeometry.value)+(measureGeometry.unit||' mm'):'取点无法确定尺寸，请重新取点。';
+ }else measureResult.textContent='已取 '+measurePoints.length+' 点，请取下一点。';
+ schedule();
+}
+function paintMeasurement(frame){
+ syncMeasurementControls();
+ canvas.style.cursor=measureMode.value&&frame.valid?'crosshair':'';
+ if(!measureMode.value)return;
+ if(!frame.valid){measureResult.textContent='请切换到正投影视图，并关闭分层展开。';return;}
+ if(!measureResult.textContent)measureResult.textContent=measureMode.value==='angle'?'依次点第一条边、角顶点、第二条边。':'在当前画面取两个点，测量两点间平面距离；方框表示已吸附。';
+ const screen=([x,y])=>[frame.x+x*frame.scale,frame.y+y*frame.scale];
+ ctx.save();ctx.strokeStyle=ctx.fillStyle=(window.RebarPresentation?.paint("#ffe27a")??"#ffe27a");ctx.lineWidth=2;
+ if(measureGeometry?.line){
+  const [first,...rest]=measureGeometry.line.map(screen);
+  ctx.beginPath();ctx.moveTo(...first);for(const q of rest)ctx.lineTo(...q);ctx.stroke();
+ }
+ if(measureGeometry?.center){
+  const {center,rad,start,sweep}=measureGeometry;
+  ctx.beginPath();ctx.arc(...screen(center),rad*frame.scale,start,start+sweep,sweep<0);ctx.stroke();
+ }
+ if(measureHover&&(!pointers.size||drag?.kind==='touch-measure')){
+  const hit=snapMeasure(...measureHover,frame);
+  if(hit)ctx.strokeRect(hit[0]-5,hit[1]-5,10,10);
+ }
+ for(const q of measurePoints){ctx.beginPath();ctx.arc(...screen(q),4,0,2*Math.PI);ctx.fill();}
+ ctx.restore();
+}
+
+function navigationFrame(w,h){
+ const unit=['b','left','right'].includes(mode)?Math.min((w-50)/3900,(h-120)/2700):Math.min((w-45)/13800,(h-115)/(mode==='iso'?7500:4300));
+ const scale=unit*zoom, transform=basis();
+ const project=(q,shift=0)=>{
+  const t=transform([q[0],q[1],q[2]+shift]);
+  return [w/2+panX+t[0]*scale,h*.52+panY+t[1]*scale,t[2]];
+ };
+ return {scale,project};
+}
+function draw(){
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ if(w===0||h===0)return;
+ const dpr=window.RebarPresentation?.pixelRatio()??Math.min(devicePixelRatio||1,2);
+ if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+ }
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+ ctx.globalAlpha=selectionMarks().size?.52:1;
+ const {scale,project}=navigationFrame(w,h);
+ const viewKey=[variant,mode,cutState.enabled,cutState.axis,cutState.position,cutState.thickness,cutState.side,explode.value].join('|');
+ if(measureFrame&&measureFrame.key!==viewKey)clearMeasurement();
+ const frame={key:viewKey,valid:mode!=='iso'&&!Number(explode.value)&&scale>0,scale,x:w/2+panX,y:h*.52+panY,concrete:[]};
+ const path=(pts)=>{
+  ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(const q of pts.slice(1))ctx.lineTo(q[0],q[1]);
+ };
+ const concretePath=pts=>{
+  if(measureMode.value&&frame.valid)for(let i=1;i<pts.length;i++)frame.concrete.push({a:pts[i-1],b:pts[i]});
+  path(pts);
+ };
+ if(flags.concrete&&!cutState.enabled){
+  ctx.lineWidth=1;
+  ctx.strokeStyle=(window.RebarPresentation?.paint("#b0c8ddae")??"#b0c8ddae");
+  if(mode==='a'||mode==='b'){
+   const section=mode==='a'?
+    [[0,0],[2650,0],[2650,-1350],[4650,-1350],[4650,0],[12600,0],[12600,-700],[6150,-700],[5106.52,-1900],[2193.48,-1900],[1150,-700],[0,-700]]:
+    [[0,-1350],[1550,-1350],[1550,0],[3050,0],[3050,-700],[2006.52,-1900],[0,-1900]];
+   const sectionPoints=section.map(([v,z])=>mode==='a'?mirror([v,1050,z]):mirror([3650,v,z]));
+   concretePath([...sectionPoints,sectionPoints[0]].map(q=>project(q)));ctx.closePath();ctx.stroke();
+   if(mode==='b'){
+    concretePath([[0,0],[500,0],[500,-350],[0,-350],[0,0]].map(([y,z])=>project(mirror([3650,y,z]))));
+    ctx.stroke();
+   }
+  }else{
+  for(const f of faces){
+   path(f.map(q=>project(q)));ctx.closePath();ctx.fillStyle=(window.RebarPresentation?.paint("#9ebdda12")??"#9ebdda12");ctx.fill();
+  }
+  ctx.strokeStyle=(window.RebarPresentation?.paint("#b0c8dd80")??"#b0c8dd80");
+  for(const edge of edges){concretePath(edge.map(q=>project(q)));ctx.stroke();}
+  }
+ }
+ if(flags.concrete&&cutState.enabled)drawCutConcrete(project,concretePath);
+ ctx.globalAlpha=1;
+ screenBars=[];
+ const sectionAxis=cutState.enabled?cutState.axis:mode==='a'?1:mode==='b'?0:null;
+ const sectionAt=cutState.enabled?cutState.position:mode==='a'?mirror([0,1050,0])[1]:3650;
+ const planeFacing=sectionAxis!==null&&(
+  sectionAxis===0&&['left','right','b'].includes(mode)||
+  sectionAxis===1&&['front','back','a'].includes(mode)||
+  sectionAxis===2&&['top','bottom'].includes(mode));
+ const focus=selectionMarks();
+ const presentationFrame=window.RebarPresentation;
+ const stride=presentationFrame?.stride(bars.length)??1;
+ const separation=Number(explode.value)*12;
+ const warn=document.getElementById('showWarnings').checked;
+ let index=0;
+ for(const bar of bars){
+  if(stride>1&&index++%stride&&!focus.has(bar.mark))continue;
+  if(!focus.has(bar.mark)&&(!flags[bar.id]||hiddenMarks.has(bar.mark)))continue;
+  if(focus.size&&!focus.has(bar.mark)&&focusField.value==='only')continue;
+  const shift=separation*move[bar.id];
+  const pts=sectionAxis===null?bar.points.map(q=>project(q,shift)):null;
+  for(let i=1;i<bar.points.length;i++){
+   const from=bar.points[i-1],to=bar.points[i];
+   if(!cutState.enabled&&mode==='a' && (Math.min(from[1],to[1])>(variant===1?2175:1225)||Math.max(from[1],to[1])<(variant===1?1825:875)))continue;
+   if(!cutState.enabled&&mode==='b' && (Math.min(from[0],to[0])>3750||Math.max(from[0],to[0])<3500))continue;
+   const clipped=pts?null:clipSegment(from,to);
+   if(!pts&&!clipped)continue;
+   const a=pts?pts[i-1]:project(clipped[0],shift),b=pts?pts[i]:project(clipped[1],shift);
+   if(planeFacing){
+    const delta=to[sectionAxis]-from[sectionAxis];
+    const t=delta?(sectionAt-from[sectionAxis])/delta:-1;
+    if(t>=0&&t<=1){
+     const q=project(from.map((v,k)=>v+(to[k]-v)*t),shift);
+     screenBars.push({bar,a:q,b:q,depth:q[2],sectionRadius:bar.diameter*scale/2});
+    }
+    if(Math.hypot(b[0]-a[0],b[1]-a[1])<1e-6)continue;
+   }
+   const margin=Math.max(8,bar.diameter*scale+4);
+   if(Math.max(a[0],b[0])<-margin||Math.min(a[0],b[0])>w+margin||Math.max(a[1],b[1])<-margin||Math.min(a[1],b[1])>h+margin)continue;
+   screenBars.push({bar,a,b,depth:(a[2]+b[2])/2});
+  }
+ }
+ screenBars.sort((a,b)=>Number(focus.has(a.bar.mark))-Number(focus.has(b.bar.mark))||b.depth-a.depth);
+ ctx.lineCap='round';
+ const batches=stride>1?new Map():null;
+ for(const {bar,a,b,sectionRadius} of screenBars){
+  const highlighted=focus.has(bar.mark);
+  const muted=focus.size&&!highlighted;
+  ctx.globalAlpha=muted?.14:1;
+  const color=viewerNavigation?.color(bar.mark)||(muted?'#a5afbc':warn&&bar.warning?'#ff665f':(barColors.get(bar.mark)||groups[order[bar.id]].color));
+  ctx.strokeStyle=presentationFrame?.ink(color,highlighted)??color;ctx.lineWidth=mode==='iso'?Math.max(1.05,Math.min(4,bar.diameter*scale*.92)):bar.diameter*scale;
+  if(mode==='iso'&&highlighted)ctx.lineWidth+=1.2;
+  if(sectionRadius){
+   // Keep the filled disk to scale. A light outline makes small sections visible at overview zoom.
+   ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.arc(a[0],a[1],sectionRadius,0,2*Math.PI);ctx.fill();
+   ctx.globalAlpha*=.55;ctx.lineWidth=Math.min(2,sectionRadius*1.5);ctx.stroke();
+  }
+  else if(batches&&!highlighted){
+    const key=color+'|'+ctx.lineWidth+'|'+ctx.globalAlpha;
+    let batch=batches.get(key);
+    if(!batch){
+     batch={path:new Path2D(),color:ctx.strokeStyle,width:ctx.lineWidth,alpha:ctx.globalAlpha};
+     batches.set(key,batch);
+    }
+    batch.path.moveTo(a[0],a[1]);batch.path.lineTo(b[0],b[1]);
+   }else{
+    if(batches&&batches.size)presentationFrame.flush(ctx,batches);
+    ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+   }
+ }
+ if(batches?.size)presentationFrame.flush(ctx,batches);
+ ctx.globalAlpha=1;
+ measureFrame=frame;paintMeasurement(frame);
+ const label=document.getElementById('sceneLabel');
+ const prefix=mode==='a'?'A–A 方向 · 槽口中段范围':mode==='b'?'B–B 方向 · 槽口中段':mode==='top'?'俯视 · 长边 X':'轴测 · X 长向 / Y 短向 / Z 标高';
+ const statusText=(viewNames[mode]||prefix)+(cutState.enabled?' · 剖切 '+['X','Y','Z'][cutState.axis]+'='+cutState.position+' mm':'')+(Number(explode.value)?' · 分层展开，非实际标高':'');
+ if(label.dataset.rawStatus!==statusText){label.dataset.rawStatus=statusText;label.textContent=statusText;}
+ if(mode==='top'){
+  ctx.font='bold 14px system-ui';ctx.fillStyle=(window.RebarPresentation?.paint("#f2f7ff")??"#f2f7ff");
+  for(const [name,q] of [['A',[0,3050,0]],['B',[12600,3050,0]],['C',[0,0,0]],['D',[12600,0,0]]]){
+   const v=project(q);ctx.fillText(name,v[0]+(q[0]===0?-16:6),v[1]+(q[1]===0?18:-8));
+  }
+ }
+ drawAxes(project,w,h);
+ paintSelectionWindow();
+}
+function drawAxes(project,w,h){
+ window.RebarPresentation?.drawGizmo(ctx,canvas,w,h,basis());
+}
+function option(value,label){
+ const o=document.createElement('option');o.value=value;o.textContent=label;return o;
+}
+function refreshMarks(){
+ const ordered=[...markIndex.keys()].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+ markField.replaceChildren(option('','全部编号'),...ordered.map(mark=>option(mark,mark)));
+ multiMarks.clear();
+ markField.value='';
+ refreshPieces();
+ updateSoloButtons();
+}
+function refreshPieces(){pieceField.value='';}
+const mm=new Intl.NumberFormat('zh-CN',{maximumFractionDigits:1});
+function dimensions(bar){
+ return bar.points.slice(1).map((p,i)=>Math.hypot(...p.map((v,axis)=>v-bar.points[i][axis])));
+}
+function bbsDimensions(bar){
+ return dimensions(bar).map((length,i)=>i===bar.outerWidthSegment?length+bar.diameter:length);
+}
+function drawSelectionShape(badge,bar,group){
+ const lengths=bbsDimensions(bar);
+ const points=bar.points;
+ const span=axis=>Math.max(...points.map(p=>p[axis]))-Math.min(...points.map(p=>p[axis]));
+ const axes=[0,1,2].sort((a,b)=>span(b)-span(a)).slice(0,2).sort((a,b)=>a-b);
+ const [u,v]=axes;
+ const scale=Math.min(180/Math.max(1,span(u)),76/Math.max(1,span(v)));
+ const mid=axis=>(Math.min(...points.map(p=>p[axis]))+Math.max(...points.map(p=>p[axis])))/2;
+ const xy=points.map(p=>[126+(p[u]-mid(u))*scale,61-(p[v]-mid(v))*scale]);
+ const make=(tag,attrs)=>{const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,val] of Object.entries(attrs))el.setAttribute(k,val);return el;};
+ const svg=make('svg',{viewBox:'0 0 252 122',role:'img','aria-label':'钢筋形状及各段长度，单位毫米'});
+ svg.append(make('polyline',{points:xy.map(q=>q.join(',')).join(' '),fill:'none',stroke:'#8ee5ff','stroke-width':2.5,'stroke-linejoin':'round'}));
+ lengths.forEach((length,i)=>{
+  const [a,b]=[xy[i],xy[i+1]];
+  const vertical=Math.abs(b[1]-a[1])>Math.abs(b[0]-a[0]);
+  const x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;
+  const compactReturn=/^1C2[A-H]$/.test(bar.mark)&&(i===0||i===lengths.length-1);
+ const lx=i===0?45:207;
+ if(compactReturn)svg.append(make('line',{x1:x,y1:y,x2:lx,y2:18,stroke:'#8295aa','stroke-width':.7}));
+ const label=make('text',{x:compactReturn?lx:vertical?x+(x>126?9:-9):x,y:compactReturn?13:vertical?y+4:y+(y>67?17:-8),'text-anchor':vertical?(x>126?'start':'end'):'middle',fill:'#f2f7ff','font-size':14,stroke:'#101c2b','stroke-width':3,'paint-order':'stroke'});
+  label.textContent=mm.format(length);
+  svg.append(label);
+ });
+ const summary=document.createElement('small');
+ const total=ds=>ds.reduce((a,b)=>a+b,0);
+ const varies=group.some(b=>{const ds=bbsDimensions(b);return ds.length!==lengths.length||ds.some((d,i)=>Math.abs(d-lengths[i])>.05);});
+ summary.textContent=(varies?bar.mark+' 示例 · ':'')+(bar.applied?'BBS · ':'模型 · ')+'各段 '+lengths.map(d=>mm.format(d)).join(' + ')+' mm · 总长 '+mm.format(total(lengths))+' mm';
+ if(bar.outerWidthSegment!==null){
+  const centerline=dimensions(bar)[bar.outerWidthSegment];
+  summary.textContent+=' · 横段为外包宽度，中心线间距 '+mm.format(centerline)+' mm';
+ }
+ svg.style.cssText='position:fixed;visibility:hidden';
+ document.body.append(svg);
+ const view=svg.viewBox.baseVal, pad=4, occupied=[];
+ for(const [i,label] of [...svg.querySelectorAll('text')].entries()){
+  const bounds=label.getBBox();
+  const x0=Number(label.getAttribute('x')), y0=Number(label.getAttribute('y'));
+  const clamp=(value,min,max)=>Math.min(Math.max(value,min),max);
+  const fits=box=>!occupied.some(other=>box.x<other.x+other.width+3&&box.x+box.width+3>other.x
+   &&box.y<other.y+other.height+3&&box.y+box.height+3>other.y);
+  const minX=pad, maxX=view.width-pad-bounds.width;
+  const minY=pad, maxY=195-bounds.height;
+  const originX=clamp(bounds.x,minX,maxX), originY=clamp(bounds.y,minY,maxY);
+  let best={...bounds,x:originX,y:originY,width:bounds.width,height:bounds.height};
+  if(!fits(best)){
+   let distance=Infinity;
+   for(let y=minY;y<=maxY;y+=4)for(let x=minX;x<=maxX;x+=4){
+    const score=(x-originX)**2+(y-originY)**2;
+    const box={x,y,width:bounds.width,height:bounds.height};
+    if(score<distance&&fits(box)){distance=score;best=box;}
+   }
+  }
+  const dx=best.x-bounds.x, dy=best.y-bounds.y;
+  if(dx||dy){
+   label.setAttribute('x',x0+dx);label.setAttribute('y',y0+dy);
+   if(Math.hypot(dx,dy)>5 && xy[i+1]){
+    const target=xy[i].map((value,k)=>(value+xy[i+1][k])/2);
+    svg.insertBefore(make('line',{x1:target[0],y1:target[1],x2:best.x+best.width/2,
+     y2:best.y+best.height/2,stroke:'#8295aa','stroke-width':.7}),svg.firstChild);
+   }
+  }
+  occupied.push(best);
+ }
+ const drawn=svg.getBBox();
+ const left=Math.min(0,drawn.x-pad),top=Math.min(0,drawn.y-pad);
+ const width=Math.max(view.width,drawn.x+drawn.width+pad)-left;
+ const height=Math.max(view.height,drawn.y+drawn.height+pad)-top;
+ svg.setAttribute('viewBox',[left,top,width,height].join(' '));
+ svg.setAttribute('width',width);svg.setAttribute('height',height);
+ svg.removeAttribute('style');
+ badge.append(svg,summary);
+}
+function setOrbitTarget(group){
+ const points=group.length?group.flatMap(b=>b.points):bars.flatMap(b=>b.points).concat(edges.flat());
+ const target=points.length?[0,1,2].map(k=>(Math.min(...points.map(p=>p[k]))+Math.max(...points.map(p=>p[k])))/2):modelOrbitCenter;
+ if(mode==='iso'){const projected=basis()(target);orbitPivot=target;orbitOffset=projected;}else{orbitPivot=target;orbitOffset=[0,0,0];}
+}
+function showPick(bar){
+ const countBadge=document.getElementById("selectionCount");
+ const selectedGroup=bar?selectionBars():[];
+ setOrbitTarget(selectedGroup);
+ const specs=[...new Set(selectedGroup.map(b=>"T"+b.diameter))].join(" / ");
+ countBadge.replaceChildren();
+ countBadge.classList.remove('is-expanded');
+ countBadge.hidden=!selectedGroup.length;
+ if(selectedGroup.length){
+  const main=document.createElement('div');
+  main.className='selection-main';
+  const summary=document.createElement('span');
+  summary.className='selection-summary';
+  summary.setAttribute('role','status');
+  summary.textContent=markField.value+" · "+specs+" · 共 "+selectedGroup.length+" 根";
+  const toggle=document.createElement('button');
+  toggle.type='button';
+  toggle.className='selection-toggle';
+  toggle.textContent='尺寸';
+  toggle.setAttribute('aria-controls','selectionShape');
+  toggle.setAttribute('aria-expanded','false');
+  toggle.onclick=()=>{
+   const expanded=countBadge.classList.toggle('is-expanded');
+   toggle.setAttribute('aria-expanded',String(expanded));
+   toggle.textContent=expanded?'收起':'尺寸';
+  };
+  const shape=document.createElement('div');
+  shape.id='selectionShape';
+  shape.className='selection-shape';
+  const actions=document.createElement('div');
+  actions.className='selection-actions';
+  actions.append(toggle,selectionClearButton());
+  main.append(summary,actions);
+  countBadge.append(main,shape);
+  drawSelectionShape(shape,bar,selectedGroup);
+ }
+ if(!bar){picked.textContent='选择 Bar Mark，或点击模型中的单根钢筋。';schedule();return;}
+ const group=markIndex.get(bar.mark);
+ const heading=document.createElement('strong');
+ heading.textContent=bar.mark+' · '+groups[order[bar.id]].name;
+ const details=document.createElement('p');details.className='note';
+ const allPieces=pieceField.value==='';
+ const length=ds=>ds.reduce((a,b)=>a+b,0);
+ const lengths=group.map(b=>length(dimensions(b)));
+ const min=Math.min(...lengths),max=Math.max(...lengths);
+ const range=(a,b)=>Math.abs(a-b)<0.05?mm.format(a):mm.format(a)+'–'+mm.format(b);
+ const axis={B1:0,B2:1,T1:1,T2:0,beam:0}[bar.id];
+ let spacing='';
+ if(group.length>1&&axis!==undefined){
+  const pos=group.map(b=>b.points[0][axis]).sort((a,b)=>a-b);
+  const steps=pos.slice(1).map((x,i)=>x-pos[i]);
+  if(steps.every(x=>x>0.01))spacing=' · 模型间距 '+range(Math.min(...steps),Math.max(...steps))+' mm';
+ }
+ details.textContent='Ø'+bar.diameter+' · 模型 '+group.length+' 根 / 单基础'+spacing+'。'+
+  (allPieces?'模型中心线长度 '+range(min,max)+' mm。':'第 '+bar.piece+' 根中心线长度 '+mm.format(length(dimensions(bar)))+' mm。');
+ const segments=document.createElement('p');segments.className='note';
+ segments.textContent=(allPieces?'第 '+bar.piece+' 根各直段（首尾含折段）':'各直段（首尾含折段）')+' '+dimensions(bar).map(d=>mm.format(d)).join(' / ')+' mm。';
+ const review=document.createElement('p');review.className='note important';
+ if(bar.ref){
+  const ref=bar.ref?'BBS 第 '+bar.ref[0]+' 行，单根 '+mm.format(bar.ref[1])+' mm。':'';
+  review.textContent=ref+(aliases[bar.mark]?'加工编号 '+aliases[bar.mark]+'。':'')+(bar.warning||'');
+ }
+ const elevations=document.createElement('p');elevations.className='note';elevations.textContent='各折点中心 Z：'+bar.points.map(p=>mm.format(p[2])).join(' / ')+' mm（平台顶为 0）。';picked.replaceChildren(heading,details,segments,elevations,review);schedule();
+}
+function inspectSelection(){
+ const group=selectionBars();
+ if(!group.length&&markField.value){showPick(null);picked.textContent=markField.value+'：'+auditStatus(markField.value).text;schedule();return;}
+ showPick(group[Number(pieceField.value||1)-1]??null);
+ if(activeSpec(markField.value)){const info=document.createElement('p');info.className='note important';info.textContent=markField.value+'：'+auditStatus(markField.value).text;picked.append(info);}
+}
+markField.onchange=()=>{multiMarks.clear();refreshPieces();inspectSelection();};
+pieceField.onchange=inspectSelection;
+focusField.onchange=schedule;
+function markAllowedInSolo(mark){
+ return !solo||!mark||matchingMarks(mark).some(modelMark=>(markIndex.get(modelMark)||[]).some(bar=>bar.id===solo));
+}
+function updateSoloButtons(){
+ for(const item of markField.options)item.disabled=!markAllowedInSolo(item.value);
+ for(const g of groups)document.getElementById('solo-'+g.id)?.setAttribute('aria-pressed',String(solo===g.id));
+}
+function setLayers(predicate,isolated=null){
+ solo=isolated;
+ for(const {id} of groups){
+  if(id==='concrete')continue;
+  flags[id]=predicate(id);
+  document.getElementById('toggle-'+id).checked=flags[id];
+ }
+ updateSoloButtons();
+ clearSelection();
+}
+document.getElementById('layersAll').onclick=()=>setLayers(()=>true);
+document.getElementById('layersNone').onclick=()=>setLayers(()=>false);
+function applySolo(id){
+ setLayers(layer=>layer===id,id);
+ if(touchPanel==='layers')setTouchPanel('');
+}
+document.getElementById('toggle-concrete').onchange=e=>{flags.concrete=e.target.checked;schedule();};
+for(const g of groups){
+ if(g.id==='concrete')continue;
+ const row=document.createElement('div');row.className='layer';
+ const label=document.createElement('label');
+ const input=document.createElement('input');input.type='checkbox';input.checked=true;input.id='toggle-'+g.id;
+ const swatch=document.createElement('span');swatch.className='swatch';swatch.style.background=g.color;
+ label.append(input,swatch,g.name);row.append(label);
+ input.addEventListener('change',()=>{
+  flags[g.id]=input.checked;
+  solo=null;
+  updateSoloButtons();
+  const retained=new Set(selectionBars().map(bar=>bar.mark));
+  if(retained.size!==selectionMarks().size)applySelection(retained);
+  else inspectSelection();
+ });
+ const button=document.createElement('button');button.type='button';button.className='solo';button.id='solo-'+g.id;button.textContent='单看';
+ button.setAttribute('aria-label','单看 '+g.name);button.setAttribute('aria-pressed','false');
+ button.addEventListener('click',()=>applySolo(g.id));row.append(button);
+ layers.append(row);
+}
+function setView(next){
+ window.RebarPresentation?.endMotion();
+ mode=next;zoom=1;panX=0;panY=0;clearMeasurement();syncMeasurementControls();
+ if(touchPanel==='views')setTouchPanel('');
+ if(next==='iso'){yaw=-.42;pitch=.56;orbitPivot=[6300,1525,-850];orbitOffset=[0,0,0];setOrbitTarget(selectionBars());}
+ document.getElementById('direction').value=next;
+ for(const button of document.querySelectorAll('[data-view]'))
+  button.setAttribute('aria-pressed',String(button.dataset.view===mode));
+ schedule();
+}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+document.getElementById('reset').onclick=()=>{clearSelection();explode.value=0;setView(mode);};
+variants.onchange=()=>{variant=Number(variants.value);clearSelection();build();};
+explode.oninput=()=>{clearMeasurement();syncMeasurementControls();schedule();};
+function hitBar(x,y){
+ let best=null,bestDist=9;
+ for(const {a,b,bar} of [...screenBars].reverse()){
+  if((!flags[bar.id]||hiddenMarks.has(bar.mark))&&!selectionMarks().has(bar.mark))continue;
+  const dx=b[0]-a[0],dy=b[1]-a[1],s=dx*dx+dy*dy;
+  const t=s?Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/s)):0;
+  const distance=Math.hypot(x-(a[0]+t*dx),y-(a[1]+t*dy));
+  if(distance<bestDist){bestDist=distance;best=bar;}
+ }
+ return best;
+}
+function applySelection(marks){
+ multiMarks.clear();
+ markField.value=marks.size===1?[...marks][0]:'';
+ if(marks.size>1)for(const mark of marks)multiMarks.add(mark);
+ refreshPieces();
+ if(marks.size<=1){inspectSelection();return;}
+ const group=selectionBars();
+ setOrbitTarget(group);
+ const badge=document.getElementById('selectionCount');
+ badge.classList.remove('is-expanded');
+ const summary=document.createElement('div');
+ summary.setAttribute('role','status');
+ summary.textContent='已选 '+marks.size+' 组 · 共 '+group.length+' 根';
+ const row=document.createElement('div');
+ row.className='selection-main';
+ summary.className='selection-summary';
+ row.append(summary,selectionClearButton());
+ badge.replaceChildren(row);
+ badge.hidden=false;
+ picked.textContent=summary.textContent+' · '+[...marks].join(' / ');
+ schedule();
+}
+function selectHits(hits, modifiers){
+ const marks=modifiers.ctrlKey||modifiers.shiftKey?selectionMarks():new Set();
+ for(const mark of hits){
+  if(modifiers.shiftKey)marks.delete(mark);
+  else marks.add(mark);
+ }
+ applySelection(marks);
+}
+function clearSelection(){applySelection(new Set());}
+function zoomAt(f,from,to=from){
+ const ratio=changeZoom(f);
+ panX=to[0]-canvas.clientWidth/2-(from[0]-canvas.clientWidth/2-panX)*ratio;
+ panY=to[1]-canvas.clientHeight*.52-(from[1]-canvas.clientHeight*.52-panY)*ratio;
+}
+function selectionWindow(start,end){
+ return {lo:[Math.min(start[0],end[0]),Math.min(start[1],end[1])],
+         hi:[Math.max(start[0],end[0]),Math.max(start[1],end[1])],
+         crossing:end[0]<start[0]};
+}
+function crossesWindow(a,b,lo,hi,radius){
+ let start=0,end=1;
+ for(let k=0;k<2;k++){
+  const delta=b[k]-a[k], min=lo[k]-radius, max=hi[k]+radius;
+  if(!delta){if(a[k]<min||a[k]>max)return false;continue;}
+  const t1=(min-a[k])/delta,t2=(max-a[k])/delta;
+  start=Math.max(start,Math.min(t1,t2));end=Math.min(end,Math.max(t1,t2));
+  if(start>end)return false;
+ }
+ return true;
+}
+function windowHits({lo,hi,crossing}){
+ const hits=new Set(),outside=new Set();
+ for(const {bar,a,b,sectionRadius=0} of screenBars){
+  if((!flags[bar.id]||hiddenMarks.has(bar.mark))&&!selectionMarks().has(bar.mark))continue;
+  if(crossing){
+   if(crossesWindow(a,b,lo,hi,sectionRadius))hits.add(bar);
+  }else if([0,1].every(k=>Math.min(a[k],b[k])-sectionRadius>=lo[k]&&Math.max(a[k],b[k])+sectionRadius<=hi[k])){
+   hits.add(bar);
+  }else outside.add(bar);
+ }
+ return new Set([...hits].filter(bar=>!outside.has(bar)).map(bar=>bar.mark));
+}
+function paintSelectionWindow(){
+ if(drag?.kind!=='frame'||!drag.moved)return;
+ const {lo,hi,crossing}=selectionWindow(drag.start,drag.end);
+ const width=hi[0]-lo[0],height=hi[1]-lo[1];
+ ctx.save();ctx.lineWidth=1;ctx.lineCap='butt';
+ ctx.setLineDash(crossing?[6,4]:[]);
+ ctx.strokeStyle=crossing?'#70e0ae':'#80bfff';
+ ctx.fillStyle=crossing?'#3ac98d26':'#589fff26';
+ ctx.fillRect(...lo,width,height);ctx.strokeRect(...lo,width,height);
+ ctx.restore();
+}
+document.getElementById('clearSelection').onclick=clearSelection;
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){
+  e.preventDefault();
+  if(drag?.kind==='frame'){drag=null;delete canvas.dataset.gesture;schedule();}
+  else if(touchPanel)setTouchPanel('');
+  else if(measureMode.value)finishMeasurement();
+  else clearSelection();
+ }
+});
+
+document.getElementById('showWarnings').onchange=schedule;
+const barMenu=document.getElementById('barContextMenu');let contextMark=null;
+function closeBarMenu(){barMenu.hidden=true;contextMark=null;}
+function updateHiddenControl(){const b=document.getElementById('restoreHidden');b.disabled=!hiddenMarks.size;b.textContent=hiddenMarks.size?'恢复隐藏钢筋（'+hiddenMarks.size+'组）':'恢复隐藏钢筋';}
+function openBarMenu(e,bar){
+ applySelection(new Set([bar.mark]));contextMark=bar.mark;
+ document.getElementById('contextMark').textContent=bar.mark;
+ document.getElementById('barColor').value=barColors.get(bar.mark)||groups[order[bar.id]].color;
+ barMenu.hidden=false;barMenu.style.left=Math.max(8,Math.min(e.clientX,innerWidth-barMenu.offsetWidth-8))+'px';barMenu.style.top=Math.max(8,Math.min(e.clientY,innerHeight-barMenu.offsetHeight-8))+'px';
+}
+document.getElementById('hideBarGroup').onclick=()=>{if(contextMark)hiddenMarks.add(contextMark);closeBarMenu();clearSelection();updateHiddenControl();schedule();};
+document.getElementById('barColor').oninput=e=>{if(contextMark)barColors.set(contextMark,e.target.value);schedule();};
+document.getElementById('resetBarColor').onclick=()=>{if(contextMark)barColors.delete(contextMark);closeBarMenu();schedule();};
+document.getElementById('restoreHidden').onclick=()=>{hiddenMarks.clear();updateHiddenControl();schedule();};
+document.addEventListener('pointerdown',e=>{if(!barMenu.contains(e.target))closeBarMenu();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBarMenu();});
+const pointers=new Map();
+let drag=null;
+function finishMeasurement(){
+ measureMode.value='';measureHover=null;clearMeasurement();syncMeasurementControls();setTouchPanel('');
+}
+for(const [panel,button] of Object.entries(panelButtons)){
+ button.onclick=()=>{
+  if(touchPanel===panel){setTouchPanel('');return;}
+  if(panel==='frame'&&measureMode.value)finishMeasurement();
+  if(panel==='frame')setFrameMode('replace');
+  setTouchPanel(panel);
+  if(panel==='measure'&&!compactLayout.matches)measureMode.focus();
+ };
+}
+document.getElementById('closeLayers').onclick=()=>{setTouchPanel('');panelButtons.layers.focus();};
+document.getElementById('finishFrame').onclick=()=>setTouchPanel('');
+document.getElementById('finishMeasure').onclick=finishMeasurement;
+const frameModeButtons=document.querySelectorAll('[data-frame-mode]');
+function setFrameMode(next){
+ frameMode=next;
+ for(const option of frameModeButtons)option.setAttribute('aria-pressed',String(option.dataset.frameMode===next));
+}
+for(const button of frameModeButtons)button.onclick=()=>setFrameMode(button.dataset.frameMode);
+compactLayout.addEventListener('change',()=>{
+ if(!compactLayout.matches&&['layers','views'].includes(touchPanel))setTouchPanel('');
+});
+function pinch(){
+ const [a,b]=pointers.values();
+ if(!b)return null;
+ return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,distance:Math.hypot(a.x-b.x,a.y-b.y)};
+}
+function canvasPoint(x,y){
+ const {left,top}=canvas.getBoundingClientRect();
+ return [x-left,y-top];
+}
+function orbit(dx,dy){
+ yaw+=dx*.008;pitch=Math.max(-1.53,Math.min(1.53,pitch+dy*.008));
+}
+canvas.onpointerdown=e=>{
+ const touch=e.pointerType==='touch';
+ if(pointers.size>=2||(pointers.size&&(!touch||![...pointers.values()].every(p=>p.touch))))return;
+ if(!touch&&![0,1,2].includes(e.button))return;
+ if(e.button===1)e.preventDefault();
+ canvas.setPointerCapture(e.pointerId);
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,touch});
+ const start=canvasPoint(e.clientX,e.clientY);
+ if(touchPanel==='views'||touchPanel==='layers')setTouchPanel('');
+ const kind=touch?(touchPanel==='frame'?'frame':measureMode.value?'touch-measure':'touch'):
+  e.button===1?'pan':e.button===2?'context':measureMode.value?'measure':'frame';
+ if(touch&&measureMode.value){measureHover=pointers.size===1?start:null;schedule();}
+ drag=pointers.size===1?{kind,start,end:start,moved:false,canPick:true}:null;
+ if(!touch)canvas.dataset.gesture=kind==='pan'&&e.shiftKey&&mode==='iso'?'orbit':kind;
+};
+canvas.onpointermove=e=>{
+ const old=pointers.get(e.pointerId);
+ const at=canvasPoint(e.clientX,e.clientY);
+ if(measureMode.value){measureHover=pointers.size>1?null:at;schedule();}
+ if(!old)return;
+ const before=pinch();
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,touch:old.touch});
+ if(before){
+  const after=pinch();
+  zoomAt(before.distance>2?after.distance/before.distance:1,canvasPoint(before.x,before.y),canvasPoint(after.x,after.y));
+ }else if(drag){
+  const dx=e.clientX-old.x,dy=e.clientY-old.y;
+  drag.end=at;
+  drag.moved||=Math.hypot(at[0]-drag.start[0],at[1]-drag.start[1])>=4;
+  if(drag.kind==='pan'){
+   const rotate=e.shiftKey&&mode==='iso';
+   canvas.dataset.gesture=rotate?'orbit':'pan';
+   if(rotate){if(!drag.orbiting)setOrbitTarget(selectionBars());orbit(dx,dy);}
+   else{panX+=dx;panY+=dy;}
+   drag.orbiting=rotate;
+  }else if(drag.kind==='touch'&&drag.moved){
+   if(mode==='iso'){if(!drag.orbiting)setOrbitTarget(selectionBars());orbit(dx,dy);drag.orbiting=true;}
+   else{panX+=dx;panY+=dy;}
+  }
+ }
+ schedule();
+};
+function endPointer(e,allowPick){
+ if(!pointers.delete(e.pointerId))return;
+ const at=canvasPoint(e.clientX,e.clientY);
+ if(allowPick&&drag?.canPick){
+  const moved=drag.moved||Math.hypot(at[0]-drag.start[0],at[1]-drag.start[1])>=4;
+  const modifiers=e.pointerType==='touch'&&touchPanel==='frame'?
+   {ctrlKey:frameMode==='add',shiftKey:frameMode==='remove'}:e;
+  if(drag.kind==='frame'&&moved)selectHits(windowHits(selectionWindow(drag.start,at)),modifiers);
+  else if(drag.kind==='touch-measure'&&at.every((v,i)=>v>=0&&v<=[canvas.clientWidth,canvas.clientHeight][i]))measureAt(...at);
+  else if(!moved){
+   if(drag.kind==='context'){
+    const bar=hitBar(...at);
+    if(bar)openBarMenu(e,bar);
+    else{closeBarMenu();clearSelection();}
+   }else if(drag.kind==='measure'||(drag.kind==='touch'&&measureMode.value))measureAt(...at);
+   else if(drag.kind==='frame'||drag.kind==='touch'){
+    const bar=hitBar(...at);
+    selectHits(bar?[bar.mark]:[],modifiers);
+   }
+  }
+ }
+ if(e.pointerType==='touch')measureHover=null;
+ const remaining=pointers.values().next().value;
+ if(remaining){
+  const start=canvasPoint(remaining.x,remaining.y);
+  drag={kind:'touch',start,end:start,moved:false,canPick:false};
+ }else drag=null;
+ delete canvas.dataset.gesture;
+ schedule();
+}
+canvas.onpointerleave=()=>{measureHover=null;schedule();};
+canvas.onpointerup=e=>endPointer(e,true);
+canvas.onpointercancel=canvas.onlostpointercapture=e=>endPointer(e,false);
+canvas.oncontextmenu=e=>e.preventDefault();
+function changeZoom(f){
+ const previous=zoom;
+ /*zoom-limit-1212*/let zoomBase=0;try{zoomBase=navigationFrame(canvas.clientWidth,canvas.clientHeight).scale/Math.max(zoom,1e-9);}catch(_){}const zoomHi=Math.max(8,previous,zoomBase>0?10/zoomBase:8),zoomLo=Math.min(.45,previous);zoom=Math.max(zoomLo,Math.min(zoomHi,zoom*f));schedule();
+ return zoom/previous;
+}
+document.getElementById('zoomIn').onclick=()=>changeZoom(1.25);
+document.getElementById('zoomOut').onclick=()=>changeZoom(.8);
+canvas.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault();});
+canvas.addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault();});
+canvas.addEventListener('wheel',e=>{
+ e.preventDefault();
+ const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?canvas.clientHeight:1);
+ zoomAt(Math.exp(-delta*.0015),canvasPoint(e.clientX,e.clientY));
+},{passive:false});
+canvas.onkeydown=e=>{
+ if(e.key==='+'||e.key==='=')changeZoom(1.15);
+ else if(e.key==='-')changeZoom(.87);
+ else if(e.key==='Home')setView(mode);
+ else if(e.key.startsWith('Arrow')){
+  if(mode!=='iso'){
+   if(e.key==='ArrowLeft')panX-=25;
+   if(e.key==='ArrowRight')panX+=25;
+   if(e.key==='ArrowUp')panY-=25;
+   if(e.key==='ArrowDown')panY+=25;
+  }else{
+  if(e.key==='ArrowLeft')yaw-=.12;
+  if(e.key==='ArrowRight')yaw+=.12;
+  if(e.key==='ArrowUp')pitch=Math.min(1.53,pitch+.12);
+  if(e.key==='ArrowDown')pitch=Math.max(-1.53,pitch-.12);
+  }
+ }else return;
+ e.preventDefault();schedule();
+};
+new ResizeObserver(schedule).observe(canvas);
+initReviewUI();
+const initialVariant=new URLSearchParams(location.search).get('dg');
+if(initialVariant==='47'){variant=2;variants.value='2';}
+build();
+</script>
+<script src="./language.js"></script>
+<script>window.addEventListener('load',()=>{const control=document.getElementById('language'),requested=new URLSearchParams(location.search).get('lang');if(control && ['en','zh'].includes(requested)){control.value=requested;control.dispatchEvent(new Event('change',{bubbles:true}));}});</script><script>
+(() => {
+ const popup = document.querySelector('#selectionCount');
+ const scene = document.querySelector('.scene');
+ const viewport = scene.querySelector('.model-viewport');
+ const status = scene.querySelector('.status');
+ const toolbar = scene.querySelector('.toolbar');
+ const update = () => {
+  const container = (viewport.offsetHeight ? viewport : scene).getBoundingClientRect();
+  const tools = toolbar.getBoundingClientRect();
+  const top = tools.height > 1 ? Math.max(container.top, tools.bottom) : container.top;
+  const bottom = Math.min(container.bottom, status.getBoundingClientRect().top);
+  popup.style.setProperty('--popup-bottom', Math.max(8, container.bottom - bottom + 8) + 'px');
+  popup.style.setProperty('--popup-room', Math.max(0, bottom - top - 16) + 'px');
+ };
+ const observer = new ResizeObserver(update);
+ for (const element of [scene,viewport,status,toolbar]) observer.observe(element);
+ new MutationObserver(update).observe(scene,{attributes:true,attributeFilter:['data-panel','data-measuring']});
+ update();
+})();
+</script><script>
+/* Orthographic mark navigation. Each viewer supplies its existing camera and BBS renderer. */
+const RebarNavigator = (() => {
+ const palette = ['#ffd166','#55d9ff','#fa90c6','#82e8a5','#c4a0ff','#ff9c73','#c4e56a','#7faaff'];
+ const phrase = (en, zh) => document.documentElement.lang === 'en' ? en : zh;
+ const mm = new Intl.NumberFormat(undefined, {maximumFractionDigits: 1});
+ const button = (label, action, className) => {
+  const el = document.createElement('button');
+  el.type = 'button';
+  el.textContent = label;
+  el.className = className;
+  el.onclick = action;
+  return el;
+ };
+ function envelope(points, project, dimensions = 2) {
+  const low = Array(dimensions).fill(Infinity), high = Array(dimensions).fill(-Infinity);
+  for (const point of points) {
+   const p = project(point);
+   for (let i = 0; i < dimensions; i++) {
+    low[i] = Math.min(low[i], p[i]);
+    high[i] = Math.max(high[i], p[i]);
+   }
+  }
+  return {low, high, span: high.map((v,i) => v-low[i])};
+ }
+ function freeArea(canvas) {
+  const c = canvas.getBoundingClientRect();
+  const scene = canvas.closest('.scene').getBoundingClientRect();
+  const base = [Math.max(c.left,scene.left)+8, Math.max(c.top,scene.top)+8,
+   Math.min(c.right,scene.right)-8, Math.min(c.bottom,scene.bottom)-8];
+  const rectangles = [...document.querySelectorAll('header,.toolbar,.status,aside,#selectionCount,.touch-dock,#framePanel,#dimensionLegend,.chrome-legend,#measureResult,.nav-back,[data-gizmo]')]
+   .filter(el => el.checkVisibility({checkVisibilityCSS:true}))
+   .map(el => {const r=el.getBoundingClientRect(); return [r.left-5,r.top-5,r.right+5,r.bottom+5];});
+  const gizmo = canvas.dataset.gizmoBounds?.split(',').map(Number);
+  if (gizmo) rectangles.push(gizmo.map((v,i) => v + (i%2 ? c.top : c.left)));
+  const obstacles = rectangles.map(([x,y,r,b]) => [Math.max(x,base[0]),Math.max(y,base[1]),
+   Math.min(r,base[2]),Math.min(b,base[3])]).filter(([x,y,r,b]) => r-x>1 && b-y>1);
+  const xs = [...new Set([base[0],base[2],...obstacles.flatMap(r => [r[0],r[2]])])].sort((a,b)=>a-b);
+  const ys = [...new Set([base[1],base[3],...obstacles.flatMap(r => [r[1],r[3]])])].sort((a,b)=>a-b);
+  let best = base, area = -1;
+  for (let i=0;i<xs.length;i++) for (let j=i+1;j<xs.length;j++) {
+   for (let k=0;k<ys.length;k++) for (let l=k+1;l<ys.length;l++) {
+    const [x,y,r,b] = [xs[i],ys[k],xs[j],ys[l]];
+    const size = (r-x)*(b-y);
+    if (size<=area || obstacles.some(o => o[0]<r && o[2]>x && o[1]<b && o[3]>y)) continue;
+    best=[x,y,r,b];area=size;
+   }
+  }
+  const [x,y,r,b] = best;
+  return {x:x-c.left,y:y-c.top,width:r-x,height:b-y};
+ }
+ function principal(points) {
+  let x=0,y=0,xx=0,yy=0,xy=0;
+  for (const [a,b] of points) {x+=a;y+=b;xx+=a*a;yy+=b*b;xy+=a*b;}
+  const n=points.length;
+  xx=xx/n-(x/n)**2; yy=yy/n-(y/n)**2; xy=xy/n-x*y/n**2;
+  const distance=Math.hypot(xx-yy,2*xy);
+  return [Math.sqrt(Math.max(0,(xx+yy+distance)/2)), Math.sqrt(Math.max(0,(xx+yy-distance)/2))];
+ }
+ function orientation(bars, points, pivot, slab, modelCenter) {
+  const {span} = envelope(points, p=>p, 3);
+  const horizontal = Math.max(span[0],span[1],1), short=Math.min(span[0],span[1]);
+  const flat = slab || (short > span[2]*2 && span[2]<horizontal*.18);
+  const wallAxis = span[0]<span[1] ? 0 : 1;
+  const wall = !flat && horizontal>600 && span[2]>short*2.5 && short<horizontal*.18 && span[2]>250;
+  const outside = pivot[wallAxis] >= modelCenter[wallAxis] ? 1 : -1;
+  const candidates = [];
+  const turn = Math.PI/180;
+  const wallFacing = wallAxis===0?(outside>0?270:90):(outside>0?180:0);
+  const headings = wall ? [-30,-25,-20,20,25,30].map(angle=>wallFacing+angle)
+   : Array.from({length:24},(_,i)=>i*15);
+  for (const heading of headings) for (const elevation of flat?[54,66,76]:wall?[23,30,35]:[32,43,55])
+   candidates.push([heading*turn,elevation*turn]);
+  const step = Math.max(1,Math.ceil(bars.length/110));
+  const samples = bars.filter((_,i)=>i%step===0);
+  const size = Math.max(...span,1);
+  let best, score=-Infinity;
+  for (const [yaw,pitch] of candidates) {
+   const c=Math.cos(yaw),s=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+   const project = ([x,y,z]) => {
+    x-=pivot[0];y-=pivot[1];z-=pivot[2];
+    return [c*x-s*y,-sp*(s*x+c*y)-cp*z];
+   };
+   const occupied = new Set(), projected = [];
+   let length=0, visibleBends=0;
+   for (const bar of samples) {
+    const stride=Math.max(1,Math.floor((bar.points.length-1)/7));
+    const path=bar.points.filter((_,i)=>i%stride===0||i===bar.points.length-1).map(project);
+    projected.push(...path);
+    const signature=path.map(p=>p.map(v=>Math.round(v/(size*.003+2))).join(',')).join('/');
+    occupied.add(signature);
+    const [along,across]=principal(path);
+    visibleBends+=Math.min(1,across/Math.max(1,along)*14);
+    length+=path.slice(1).reduce((sum,p,i)=>sum+Math.hypot(p[0]-path[i][0],p[1]-path[i][1]),0);
+   }
+   const [major,minor] = principal(projected);
+   const spread = Math.min(minor/Math.max(1,major)*6,1);
+   const preference = wall ? 0 : flat ? .13*Math.sin(pitch) : .12*Math.abs(Math.sin(2*yaw));
+   const value=spread*.7+major/size+length/samples.length/size*.2+occupied.size/samples.length*.45+
+    visibleBends/samples.length*.35+preference;
+   if(value>score){best={yaw,pitch};score=value;}
+  }
+  return best;
+ }
+ function locations(bars) {
+  if (bars.length<2) return [];
+  const entries = bars.map(bar => ({bar, ...envelope(bar.points,p=>p,3)}));
+  function split(items) {
+   let best;
+   for (let axis=0;axis<3;axis++) {
+    const sorted=items.slice().sort((a,b)=>a.low[axis]-b.low[axis]);
+    let edge=sorted[0].high[axis];
+    for (let i=1;i<sorted.length;i++) {
+     const gap=sorted[i].low[axis]-edge;
+     if(gap>Math.max(850,best?.gap||0))best={gap,sorted,i};
+     edge=Math.max(edge,sorted[i].high[axis]);
+    }
+   }
+   return best ? [...split(best.sorted.slice(0,best.i)),...split(best.sorted.slice(best.i))]
+    : [items.map(entry=>entry.bar)];
+  }
+  const clusters=split(entries);
+  return clusters.length>1 ? clusters : [];
+ }
+ function install(adapter, {glass=false}={}) {
+  const {canvas,field,search,popup}=adapter;
+  let anchor, previous, motion=0, active, clusters=[], cluster=-1, selectedKey='', busy=false;
+  let lastFit=null, managed=false;
+  const chosen = () => {
+   const keys = [...adapter.selected()].filter(key=>adapter.bars(key).length);
+   return tree ? tree.order(keys.map(tree.canonical)) : keys;
+  };
+  const rows = () => [...list.querySelectorAll('.audit-row')];
+  const rowKey = row => row.dataset.bbsMark || row.dataset.series || row.querySelector('button:not(:disabled)')?.textContent.trim();
+  const validRows = () => rows().filter(row=>adapter.bars(rowKey(row)).length && !row.hidden);
+  const rowState = new WeakMap();
+  const colors = new Map();
+  const color = key=>colors.get(key);
+  const clearSearch = button('',()=>{search.value='';filter();search.focus();},'nav-search-clear');
+  const searchLine = document.createElement('div');
+  searchLine.className='nav-search';
+  search.before(searchLine);searchLine.append(search,clearSearch);
+  const tree = window.RebarMarkTree?.install(adapter, select);
+  const list = tree?.list || adapter.list;
+  /* series-as-group 2026-12-09: a tapered series is one group */
+  const seriesKeys = key => {
+   const box = key && list.querySelector('[data-bbs-mark="' + CSS.escape(key) + '"]')?.closest('.tree-series');
+   const keys = box ? [...box.querySelectorAll('[data-nav-mark]')].map(row => row.dataset.navMark) : [];
+   return keys.length > 1 ? keys : null;
+  };
+  const back = button('',()=>{
+   if (!previous) return;
+   interrupt();adapter.restore(previous);previous=null;back.hidden=true;
+  },'nav-back');
+  back.hidden=true;
+  document.querySelector('.scene').append(back);
+  function labels() {
+   back.textContent=phrase('Back to previous view','返回上一视图');
+   clearSearch.textContent=phrase('Clear','清除');
+  }
+  function filter() {
+   const query=search.value.trim().toUpperCase();
+   tree?.filter();
+   for (const row of rows()) {
+    const key=rowKey(row);
+    row.hidden=!!query && ![key,...(key ? adapter.members(key) : [])].some(mark=>mark?.toUpperCase().includes(query));
+   }
+   for (const option of field.options)
+    option.hidden=!!option.value&&!!query&&!option.value.toUpperCase().includes(query);
+  }
+  function sync(scroll=false) {
+   if(busy)return;
+   tree?.refresh();
+   const keys=chosen(), signature=keys.join('\n');
+   colors.clear();
+   keys.forEach((key,i)=>{
+    const hue=(i*137.508)%360;
+    for(const mark of adapter.members(key))if(!colors.has(mark))colors.set(mark,palette[i]||'hsl('+hue+' 90% 73%)');
+   });
+   const changed=signature!==selectedKey;
+   if(changed){
+    managed=false;
+    selectedKey=signature;active=keys[0];cluster=-1;
+    clusters=keys.length===1?locations(adapter.bars(active)):[];
+   }
+   labels();
+   const exact = new Set(keys);
+   const selected=rows().filter(row=>{
+    let entry=rowState.get(row);
+    if(!entry){
+     const key=rowKey(row);
+     if(!adapter.bars(key).length)return false;
+     row.dataset.navMark=key;
+     const label=document.createElement('label');
+     label.className='nav-check-target';
+     const check=document.createElement('input');check.type='checkbox';check.className='nav-check';
+     label.append(check);row.prepend(label);
+     entry={key,members:adapter.members(key),check};rowState.set(row,entry);
+    }
+    const {key,members,check}=entry;
+    const on=exact.has(key)||(members.length===1&&colors.has(members[0]));
+    check.setAttribute('aria-label',phrase('Select ','选择 ')+key);
+    if(check.checked!==on)check.checked=on;
+    row.classList.toggle('nav-selected',on);
+    if(on)row.style.setProperty('--mark-color',color(members[0]));
+    return on;
+   });
+   filter();
+   popup.style.setProperty('--selection-color',keys.length===1?color(adapter.members(keys[0])[0]):'transparent');
+   if(scroll){
+    const target=selected.find(row=>row.dataset.navMark===anchor&&!row.hidden)||selected.find(row=>!row.hidden);
+    if(target)tree?.reveal(target);
+    target?.closest('details')?.setAttribute('open','');
+    target?.scrollIntoView({block:'nearest',inline:'nearest'});
+   }
+   if(keys.length) decorate(keys);
+   if(changed)document.dispatchEvent(new Event('rebar-selectionchange'));
+  }
+  function decorate(keys) {
+   popup.querySelectorAll('.nav-selection,.nav-location,.nav-active-shape,.nav-selection-heading').forEach(el=>el.remove());
+   if(keys.length>1){
+    const summary=document.createElement('div');summary.className='nav-selection';
+    const totals={count:0,length:0,kg:0};
+    const shape=document.createElement('div');shape.className='selection-shape nav-active-shape';
+    const show=key=>{
+     if(active===key&&shape.childElementCount)return;
+     active=key;shape.replaceChildren();adapter.shape(shape,key);
+     for(const name of summary.querySelectorAll('.nav-shape-mark'))
+      name.setAttribute('aria-pressed',String(name.dataset.mark===key));
+    };
+    for(const key of keys){
+     const bars=adapter.bars(key), items=bars.map(adapter.info);
+     const length=items.reduce((sum,bar)=>sum+bar.length,0);
+     totals.length+=length;totals.count+=bars.length;
+     totals.kg+=items.reduce((sum,bar)=>sum+(bar.kg??bar.length*bar.dia**2/162200),0);
+     const row=document.createElement('div');row.className='nav-mark';
+     const swatch=document.createElement('i');swatch.style.background=color(adapter.members(key)[0]);
+     const lengths=items.map(bar=>bar.length), min=Math.min(...lengths), max=Math.max(...lengths);
+     const label=key+' · Ø'+items[0].dia+' · '+bars.length+' · '+mm.format(min)+(max>min?'–'+mm.format(max):'')+' mm';
+     const name=button(label,()=>show(key),'nav-shape-mark');name.dataset.mark=key;
+     name.onpointerenter=()=>show(key);name.onfocus=()=>show(key);
+     const remove=button('×',()=>select(keys.filter(mark=>mark!==key),{jump:false}),'nav-remove');
+     remove.setAttribute('aria-label',phrase('Remove ','移除 ')+key);
+     row.append(swatch,name,remove);summary.append(row);
+    }
+    const total=document.createElement('small');
+    total.textContent=totals.count+phrase(' bars',' 根')+' · '+mm.format(totals.length/1000)+' m · '+
+     (totals.kg<1000?mm.format(totals.kg)+' kg':(totals.kg/1000).toFixed(3)+' t');
+    summary.append(total);
+    const main=popup.querySelector('.selection-main');
+    if(main){
+     main.querySelector('.selection-summary')?.setAttribute('hidden','');
+     const title=document.createElement('span');
+     title.className='nav-selection-title';
+     title.textContent=keys.length+phrase(' marks',' 个编号');
+     const heading=document.createElement('div');
+     heading.className='nav-selection-heading';
+     heading.append(title);
+     main.prepend(heading);
+     if(!main.querySelector('.selection-toggle')){
+      const toggle=button(phrase('Dimensions','尺寸'),()=>{
+       const expanded=popup.classList.toggle('is-expanded');
+       toggle.textContent=expanded?phrase('Collapse','收起'):phrase('Dimensions','尺寸');
+      },'selection-toggle');
+      main.append(toggle);
+     }
+    }
+    popup.append(summary,shape);show(active||keys[0]);
+   }
+   if(clusters.length){
+    const line=document.createElement('div');line.className='nav-location';
+    const change=step=>{
+     cluster=cluster<0?(step>0?0:clusters.length-1):(cluster+step+clusters.length+1)%(clusters.length+1);
+     if(cluster===clusters.length)cluster=-1;
+     sync();fit(cluster<0?adapter.bars(keys[0]):clusters[cluster]);
+    };
+    const title=document.createElement('span');
+    title.textContent=cluster<0?phrase('All locations','全部位置')+' ('+clusters.length+')':
+     phrase('Location ','位置 ')+(cluster+1)+'/'+clusters.length;
+    const prev=button('‹',()=>change(-1),'nav-location-step');
+    const next=button('›',()=>change(1),'nav-location-step');
+    prev.setAttribute('aria-label',phrase('Previous location','上一个位置'));
+    next.setAttribute('aria-label',phrase('Next location','下一个位置'));
+    line.append(title,prev,next);popup.querySelector('.selection-main')?.after(line);
+   }
+  }
+  function select(keys,{jump=true,close=true,scroll=true,showAll=false,animate=true}={}) {
+   cancel();
+   lastFit=null;managed=false;
+   const valid=[...new Set(keys.filter(key=>adapter.bars(key).length))];
+   const marks=tree?.order(valid) || valid;
+   if(jump&&marks.length)rememberView(true);
+   busy=true;
+   try{adapter.select(marks);}finally{busy=false;}
+   if(showAll)cluster=-1;
+   sync(scroll);
+   if(close&&jump)adapter.closePanel();
+   if(jump&&marks.length)fit([...new Set(marks.flatMap(adapter.bars))],animate);
+  }
+  function interact(key,event,checkbox=false) {
+   const keys=chosen(), current=new Set(keys);
+   if(event.shiftKey && anchor){
+    const order=validRows().map(row=>row.dataset.navMark);
+    const a=order.indexOf(anchor), b=order.indexOf(key);
+    if(a>=0&&b>=0) for(const mark of order.slice(Math.min(a,b),Math.max(a,b)+1))current.add(mark);
+    else current.add(key);
+   }else if(checkbox||event.ctrlKey||event.metaKey){
+    if(current.has(key))current.delete(key);else current.add(key);
+   }else{
+    current.clear();if(keys.length!==1||keys[0]!==key)current.add(key);
+   }
+   if(!event.shiftKey||!anchor)anchor=key;
+   select([...current],{close:!checkbox&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey});
+  }
+  function cancel(){if(motion){cancelAnimationFrame(motion);motion=0;}}
+  function interrupt(){cancel();managed=false;}
+  function rememberView(replace=false){
+   if(replace||!previous){previous=adapter.snapshot();back.hidden=false;}
+  }
+  function glide(bars,animate){/*jump-b2*/
+   if(!bars.length)return true;
+   const area=freeArea(canvas);
+   if(area.width<=0||area.height<=0)return true;
+   const project=adapter.frame().project, points=bars.flatMap(bar=>bar.points);
+   const seen=envelope(points.map(p=>project(p)),p=>p);
+   const mx=area.width*.04,my=area.height*.04;
+   if(seen.low[0]>=area.x+mx&&seen.high[0]<=area.x+area.width-mx&&
+      seen.low[1]>=area.y+my&&seen.high[1]<=area.y+area.height-my&&
+      Math.max(seen.span[0],seen.span[1])>=Math.min(area.width,area.height)*.08)return true;
+   const snap=adapter.snapshot();
+   const flat=snap.mode==='iso'&&!(snap.cut&&snap.cut.enabled!==false)&&!Number(snap.explode)&&!snap.quickSection;
+   if(flat)return false;
+   cancel();rememberView();
+   if(animate)document.dispatchEvent(new Event("rebar-viewjump"));
+   const dx=area.x+area.width/2-(seen.low[0]+seen.high[0])/2, dy=area.y+area.height/2-(seen.low[1]+seen.high[1])/2;
+   const started=performance.now(), duration=!animate||matchMedia('(prefers-reduced-motion: reduce)').matches?0:350;
+   const step=now=>{
+    const t=duration?Math.min(1,(now-started)/duration):1, e=1-(1-t)**3, next={...snap};
+    if(Array.isArray(snap.pan))next.pan=[snap.pan[0]+dx*e,snap.pan[1]+dy*e];
+    else{next.panX=snap.panX+dx*e;next.panY=snap.panY+dy*e;}
+    adapter.restore(next);
+    motion=t<1?requestAnimationFrame(step):0;
+   };
+   step(started);
+   return true;
+  }
+  function fit(bars, animate=true, forceMode) {/*jump-b*/
+   const mode=forceMode||'b';
+   if(mode!=='old'&&glide(bars,animate))return;
+   if(animate)document.dispatchEvent(new Event("rebar-viewjump"));
+   if(!bars.length)return;
+   cancel();
+   rememberView();
+   const started=performance.now(), points=bars.flatMap(bar=>bar.points);
+   const box=envelope(points,p=>p,3);
+   const pivot=box.low.map((lo,i)=>(lo+box.high[i])/2);
+   const initial=adapter.frame(), startPoint=initial.project(pivot);
+   let target=mode==='old'?orientation(bars,points,pivot,glass,adapter.center()):null;
+   const angle=mode==='old'?adapter.prepare(points):(({yaw,pitch})=>({yaw,pitch}))(adapter.snapshot());
+   if(mode!=='old')target={yaw:angle.yaw,pitch:angle.pitch};
+   const area=freeArea(canvas);
+   if(area.width<=0||area.height<=0)return;
+   const targetPoint=[area.x+area.width/2,area.y+area.height/2];
+   const endpoint=(yaw,pitch)=>{
+    const c=Math.cos(yaw),s=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+    return envelope(points,([x,y,z])=>{
+     x-=pivot[0];y-=pivot[1];z-=pivot[2];
+     return [c*x-s*y,-sp*(s*x+c*y)-cp*z];
+    });
+   };
+   const end=endpoint(target.yaw,target.pitch);
+   const maxScale=Math.min(area.width,area.height)/1750;
+   const fitted=Math.min(area.width*.88/Math.max(1,end.span[0]),area.height*.88/Math.max(1,end.span[1]));
+   let scale=Math.min(maxScale,fitted);
+   if(mode!=='old'){const r=scale/initial.scale;if(r>=.7&&r<=1.4)scale=initial.scale;}
+   const shortest=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
+   const delta=shortest(angle.yaw,target.yaw);
+   const duration=!animate||matchMedia('(prefers-reduced-motion: reduce)').matches?0:(mode==='old'?600:350);
+   lastFit={bars,points,area,contextLimit:maxScale<=fitted,started,finished:null};managed=true;
+   function tick(now){
+    const t=duration?Math.min(1,(now-started)/duration):1;
+    const ease=mode==='old'?t*t*(3-2*t):1-(1-t)**3, mix=(a,b)=>a+(b-a)*ease;
+    const yaw=angle.yaw+delta*ease,pitch=mix(angle.pitch,target.pitch);
+    const k=Math.exp(mix(Math.log(Math.max(.00001,initial.scale)),Math.log(scale)));
+    const frame=t===1?end:endpoint(yaw,pitch);
+    const center=frame.low.map((v,i)=>(v+frame.high[i])/2);
+    adapter.move({yaw,pitch,pivot,scale:k,x:mix(startPoint[0],targetPoint[0]-center[0]*k),
+     y:mix(startPoint[1],targetPoint[1]-center[1]*k)});
+    if(t<1)motion=requestAnimationFrame(tick);
+   else{
+    motion=0;lastFit.finished=performance.now();
+    requestAnimationFrame(updateFit);
+   }
+   }
+   tick(performance.now());
+  }
+  {const best=document.getElementById('bestAngle');
+   if(best){
+    const label=()=>{if(best.dataset.cn)return;const zh=document.documentElement.lang.startsWith('zh');best.textContent=zh?'最佳角度':'Best angle';
+     best.title=zh?'把选中的钢筋转到最佳观察角度':'Rotate to the best angle for the selected bars';};
+    label();new MutationObserver(label).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+    best.addEventListener('click',()=>{const keys=chosen();if(!keys.length)return;
+     fit([...new Set(keys.flatMap(key=>adapter.bars(key)))],true,'old');});
+   }}
+  function updateFit(){
+   if(!managed||!lastFit||motion)return;
+   const area=freeArea(canvas);
+   if(Object.keys(area).some(key=>Math.abs(area[key]-lastFit.area[key])>2))fit(lastFit.bars,false);
+  }
+  function metrics(){
+   if(!lastFit)return null;
+   const project=adapter.frame().project;
+   const area=freeArea(canvas), points=lastFit.points.map(point=>project(point));
+   const rect=envelope(points,p=>p), axes=principal(points);
+   const c=canvas.getBoundingClientRect(), p=popup.getBoundingClientRect();
+   const popupOverlap=popup.checkVisibility({checkVisibilityCSS:true})?
+    points.filter(([x,y])=>x+c.left>=p.left&&x+c.left<=p.right&&y+c.top>=p.top&&y+c.top<=p.bottom).length:0;
+   const center=rect.low.map((low,i)=>(low+rect.high[i])/2);
+   return {area, center, inside:points.filter(([x,y])=>x>=area.x&&x<=area.x+area.width&&y>=area.y&&y<=area.y+area.height).length/points.length,
+    fill:Math.max(rect.span[0]/area.width,rect.span[1]/area.height), axes, points:points.length,popupOverlap,
+    contextLimit:lastFit.contextLimit, duration:lastFit.finished===null?null:lastFit.finished-lastFit.started};
+  }
+  list.addEventListener('click',event=>{
+   const row=event.target.closest('[data-nav-mark]');
+   if(!row||event.target.closest('.nav-check-target,summary,.series-members'))return;
+   if(event.target.closest('button:disabled'))return;
+   const group=!event.shiftKey&&!event.ctrlKey&&!event.metaKey&&seriesKeys(row.dataset.navMark);
+   if(group){event.preventDefault();event.stopImmediatePropagation();anchor=row.dataset.navMark;select(group);return;}
+   event.preventDefault();event.stopImmediatePropagation();interact(row.dataset.navMark,event);
+  },true);
+  list.addEventListener('change',event=>{
+   if(event.target.matches('.nav-check'))interact(event.target.closest('[data-nav-mark]').dataset.navMark,event,true);
+  });
+  list.addEventListener('keydown',event=>{
+   if(!['ArrowUp','ArrowDown'].includes(event.key))return;
+   const options=validRows(), row=event.target.closest('[data-nav-mark]');
+   const index=Math.max(0,Math.min(options.length-1,options.indexOf(row)+(event.key==='ArrowUp'?-1:1)));
+   const next=options[index];if(!next)return;
+   event.preventDefault();event.stopPropagation();
+   anchor=next.dataset.navMark;select([anchor],{close:false});
+   next.querySelector('button')?.focus({preventScroll:true});
+  });
+  search.addEventListener('input',event=>{event.stopImmediatePropagation();filter();},true);
+  search.addEventListener('keydown',event=>{
+   if(event.key!=='Enter')return;
+   event.preventDefault();event.stopImmediatePropagation();
+   const query=search.value.trim().toUpperCase();
+   const option=[...field.options].find(o=>o.value&&o.value.toUpperCase()===query);
+   const first=option?.value||validRows()[0]?.dataset.navMark;
+   if(first)select([anchor=first],{showAll:true});
+  },true);
+  field.addEventListener('change',event=>{
+   event.stopImmediatePropagation();
+   const key=field.value;select(key?[anchor=key]:[],{showAll:true});
+  },true);
+  canvas.addEventListener('dblclick',event=>{
+   const box=canvas.getBoundingClientRect(), key=adapter.hit(event.clientX-box.left,event.clientY-box.top);
+   if(key){event.preventDefault();select(seriesKeys(key)||[anchor=key],{showAll:true});}
+  });
+  let seriesDown=null;
+  canvas.addEventListener('pointerdown',event=>{
+   seriesDown=event.button===0&&!event.ctrlKey&&!event.shiftKey&&!event.metaKey&&!event.altKey?[event.clientX,event.clientY]:null;
+  },true);
+  canvas.addEventListener('pointerup',event=>{
+   const start=seriesDown;seriesDown=null;
+   if(!start||Math.hypot(event.clientX-start[0],event.clientY-start[1])>4||document.querySelector('#measureMode')?.value)return;
+   const box=canvas.getBoundingClientRect(), group=seriesKeys(adapter.hit(event.clientX-box.left,event.clientY-box.top));
+   if(group)setTimeout(()=>{anchor=group[0];select(group,{jump:false,close:false});});
+  },true);
+  for(const name of ['pointerdown','wheel'])canvas.addEventListener(name,interrupt,{capture:true,passive:true});
+  canvas.addEventListener('keydown',interrupt,true);
+  document.addEventListener('pointerdown',event=>{
+   if(event.target.closest('.toolbar,#cutEnabled,#cutSlider,#cutPosition,#variant'))interrupt();
+  },true);
+  document.addEventListener('keydown',event=>{
+   if(document.querySelector('dialog[open]')||event.key!=='Escape'||(!search.value&&!chosen().length))return;
+   event.preventDefault();event.stopImmediatePropagation();
+   search.value='';anchor=null;select([],{jump:false});filter();
+  },true);
+  document.querySelector('#reset')?.addEventListener('click',()=>{
+   interrupt();previous=null;back.hidden=true;
+  },true);
+  const observer=new ResizeObserver(updateFit);
+  observer.observe(popup);observer.observe(canvas);
+  new MutationObserver(()=>requestAnimationFrame(updateFit)).observe(document.querySelector('main'),{
+   attributes:true,attributeFilter:['data-drawer-open']
+  });
+  new MutationObserver(()=>sync()).observe(adapter.list,{childList:true});
+  new MutationObserver(()=>sync()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  
+  sync();
+  return {select,sync,color,metrics,scheduleMarks:tree?.scheduleMarks,isMoving:()=>motion!==0,selected:chosen,resolve:key=>{
+   const match=[...field.options].find(option=>option.value.toUpperCase()===key.toUpperCase())?.value??key;
+   return adapter.bars(match).length?match:null;
+  }};
+ }
+ return {install};
+})();
+
+/* Adapter for the trench-derived canvases. Camera coordinates stay native. */
+function installCanvasNavigation(glass) {
+ const byId=id=>document.getElementById(id);
+ const popup=byId('selectionCount');
+ const byMark=key=>matchingMarks(key).flatMap(mark=>markIndex.get(mark)||[]);
+ const snapshot=()=>({yaw,pitch,zoom,panX,panY,mode,pivot:orbitPivot.slice(),offset:orbitOffset.slice(),
+  cut:{...cutState},explode:explode.value,box:glass?bounds:null,angles:glass?isoFitAngles:null});
+ const syncView=()=>{
+  byId('cutEnabled').checked=cutState.enabled;
+  byId('direction').value=glass?(bays.find(bay=>bay.box===bounds)?.id||mode):mode;
+  for(const el of document.querySelectorAll('[data-view]'))
+   el.setAttribute('aria-pressed',String(el.dataset.view===mode&&(!glass||bounds===model.extent)));
+  syncMeasurementControls();
+  schedule();
+ };
+ const oldSelection=applySelection, oldInspect=inspectSelection;
+ applySelection=(...args)=>{
+  oldSelection(...args);
+  viewerNavigation?.sync(true);
+ };
+ inspectSelection=(...args)=>{
+  oldInspect(...args);
+  viewerNavigation?.sync();
+ };
+ let search=byId('markSearch');
+ if(!search){
+  search=document.createElement('input');search.id='markSearch';search.type='search';
+  const label=document.createElement('label');
+  label.htmlFor=search.id;label.textContent='Search mark';
+  (document.querySelector('label[for="barMark"]')||markField).before(label,search);
+  const translate=()=>{label.textContent=document.documentElement.lang==='en'?'Search mark':'搜索编号';};
+  new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  translate();
+ }
+ viewerNavigation=RebarNavigator.install({
+  canvas,list:byId('auditList'),field:markField,search,popup,
+  bars:byMark,members:matchingMarks,center:()=>modelOrbitCenter,
+  layerOf:bar=>bar.id,
+  scheduleKey:()=>typeof side==='string'?side:'',
+  schedule:mark=>{
+   const specs = typeof activeSpecs==='function' ? activeSpecs() : null;
+   const spec = specs ? specs[mark] : activeSpec(mark);
+   const deleted = typeof model!=='undefined' ? model.deleted?.[mark] : null;
+   const found = byMark(mark);
+   if (!spec && !deleted && !found.length) return null;
+   const record = spec?.record ?? spec ?? deleted;
+   const taper = typeof seriesOf!=='undefined' ? seriesOf.get(mark) :
+    /Taper$|pitOuter/.test(found[0]?.id) ? mark.replace(/-\d+$/, '') : undefined;
+   return {bars:found,layer:spec?.id ?? found[0]?.id,series:taper,
+    count:record?.count,members:record?.members,
+    dims:record?.scheduleDims ?? record?.dims ?? record?.segments};
+  },
+  selected:()=>multiMarks.size?[...multiMarks]:markField.value?[markField.value]:[],
+  select:keys=>{
+   const marks=keys.map(key=>[...markField.options].some(option=>option.value===key)?key:matchingMarks(key)[0]||key);
+   if (typeof phases!=='undefined') {
+    for (const phase of new Set(keys.flatMap(byMark).map(bar=>bar.phase))) {
+     const input=byId('phase-'+phase);
+     if(input && !input.checked)input.click();
+    }
+   }
+   applySelection(new Set(marks));
+  },
+  info:bar=>{
+   const spec=typeof activeSpec==='function'?activeSpec(bar.mark):undefined, record=spec?.record??spec;
+   const modelLength=dimensions(bar).reduce((sum,n)=>sum+n,0);
+   return {dia:bar.diameter,length:record?.length??record?.len??bar.ref?.[1]??modelLength};
+  },
+  shape:(el,key)=>{
+   const group=byMark(key), [bar]=group;
+   if(bar) drawSelectionShape(el,bar,typeof series==='undefined'?group:series.get(key));
+  },
+  closePanel:()=>{if(touchPanel)setTouchPanel('');},
+  hit:(x,y)=>hitBar(x,y)?.mark,
+  resize:schedule,
+  snapshot,
+  restore:old=>{
+   ({yaw,pitch,zoom,panX,panY,mode}=old);
+   orbitPivot=old.pivot;orbitOffset=old.offset;Object.assign(cutState,old.cut);
+   explode.value=old.explode;
+   if(glass){bounds=old.box;isoFitAngles=old.angles;}
+   syncView();
+  },
+  frame:()=>navigationFrame(canvas.clientWidth,canvas.clientHeight),
+  prepare:()=>{
+   const faces={top:[0,Math.PI/2],front:[0,0],back:[Math.PI,0],left:[Math.PI/2,0],
+    right:[-Math.PI/2,0],bottom:[0,.1],a:[0,0],b:[-Math.PI/2,0]};
+   const [heading,tilt]=faces[mode]||[yaw,pitch];
+   if(mode!=='iso'||cutState.enabled||Number(explode.value)){
+    setView('iso');cutState.enabled=false;explode.value=0;syncView();
+   }
+   return {yaw:heading,pitch:tilt};
+  },
+  move:next=>{
+   yaw=next.yaw;pitch=next.pitch;orbitPivot=next.pivot;orbitOffset=[0,0,0];
+   const w=canvas.clientWidth,h=canvas.clientHeight;
+   zoom=1;panX=panY=0;
+   zoom=next.scale/Math.max(.000001,navigationFrame(w,h).scale);
+   const [x,y]=navigationFrame(w,h).project(next.pivot);
+   panX=next.x-x;panY=next.y-y;
+   schedule();
+  }
+ },{glass});
+ window.viewerNavigation=viewerNavigation;
+}
+
+installCanvasNavigation(false);
+</script>
+<script>document.addEventListener("DOMContentLoaded",()=>RebarPresentation.install(()=>({draw,resize:schedule,canvas,bars:()=>bars})));</script>
+</body>
+</html>
+
+

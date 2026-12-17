@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workshop · Footing &amp; column reinforcement · R01</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1522;--panel:#142133;--line:#2b3b50;--muted:#acbed0;--text:#f2f7ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+header{padding:16px 22px;background:#101c2b;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:22px;margin:0}header p{margin:4px 0 0;color:var(--muted);font-size:12px}button,select{font:inherit;color:var(--text);background:#1b2b40;border:1px solid #3b4f68;border-radius:6px;padding:6px 10px;cursor:pointer}
+button:hover,select:hover,button[aria-pressed=true]{border-color:#81d7fa;background:#254056}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #81d7fa}
+main{display:grid;grid-template-columns:minmax(0,1fr) 296px;min-height:calc(100dvh - 80px)}.scene{position:relative;min-height:560px;overflow:hidden;background:radial-gradient(ellipse at 52% 42%,#1c3046,#0b1421 77%)}
+canvas{width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}@media(pointer:fine){canvas,canvas:active{cursor:default}canvas[data-gesture="frame"]{cursor:crosshair}canvas[data-gesture="pan"],canvas[data-gesture="orbit"]{cursor:grabbing}}
+.toolbar{position:absolute;top:13px;left:13px;right:13px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}.toolbar>*{pointer-events:auto}.zoom-button{min-width:42px;min-height:40px;font-weight:700}@media(pointer:coarse){.toolbar button{min-height:44px}}
+.status{position:absolute;bottom:15px;left:15px;right:15px;color:var(--muted);font-size:12px;pointer-events:none}.status b{color:var(--text)}
+aside{background:var(--panel);border-left:1px solid var(--line);padding:15px 16px;overflow:auto}h2{font-size:14px;margin:0 0 10px}
+.layer-actions{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.layer-actions button{margin:0}.layers{display:grid;gap:5px}.layer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px}.layer label{display:flex;align-items:center;gap:7px;min-height:33px}.swatch{width:10px;height:10px;border-radius:3px}.solo{font-size:11px;padding:3px 7px}.section{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.note{color:var(--muted);font-size:12px;margin:6px 0 0}.important{color:#ffc88e}.detail{min-height:42px}.detail strong{display:block;color:var(--text)}#explode{width:100%;accent-color:#7ed7f7}summary{cursor:pointer;font-weight:600}ul{padding-left:17px}.source{font-size:11px;color:var(--muted);margin-top:14px}
+
+
+input[type=number],input[type=text]{width:100%;background:#0c1522;color:#f2f7ff;border:1px solid #3b4f68;border-radius:5px;padding:6px;font:inherit}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:7px}.controls label{font-size:12px}#cutSlider{width:100%}#auditList{max-height:380px;overflow:auto}.audit-row{border-bottom:1px solid #2b3b50;padding:8px 0;font-size:12px}.audit-row button{font-size:12px;padding:3px 7px}.badge{color:#ffc88e}.section select{max-width:100%}
+html{height:100%;overflow:hidden}
+body{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+main{min-height:0;height:100%;overflow:hidden}
+.scene{min-height:0;height:100%;min-width:0}
+aside{min-height:0;height:100%;overflow-y:auto;overscroll-behavior:contain}
+/* Prevent accidental text highlighting while manipulating the model. */
+html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.selection-count{position:absolute;left:16px;bottom:76px;z-index:1;padding:9px 14px;border:1px solid #67bdd9;border-radius:8px;background:#101c2b;color:#f2f7ff;font-size:16px;font-weight:700;pointer-events:none}
+.selection-count{width:max-content;max-width:min(284px,calc(100% - 32px))}
+.selection-count svg{display:block;width:100%;height:auto;margin-top:5px}
+.selection-count small{display:block;font-size:12px;font-weight:400;color:#c8d8e8}
+.measure-tools{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.measure-tools output{max-width:300px}.measure-tools output:empty{display:none}.measure-tools :disabled{opacity:.4;cursor:not-allowed}
+.bbs-link{background:#21364c;color:#f3f7ff;padding:8px 12px;border-radius:6px;text-decoration:none;align-self:center}
+.drawing-link{color:#9ed9ff;text-underline-offset:3px}
+#barContextMenu{position:fixed;z-index:1000;background:#142337;color:#f2f7ff;border:1px solid #45617c;border-radius:8px;padding:8px;min-width:180px;box-shadow:0 6px 24px #0008}#barContextMenu[hidden]{display:none}#barContextMenu button,#barContextMenu label{display:block;width:100%;margin:4px 0;text-align:left}#barContextMenu input{vertical-align:middle;width:48px;height:28px;margin-left:12px}
+.model-viewport,.view-controls{display:contents}
+.touch-dock,.drawer-close,.selection-toggle,.selection-clear,.touch-finish{display:none}
+[hidden]{display:none!important}
+.frame-panel{position:absolute;bottom:0;left:0;right:0;z-index:4;background:#142133;padding:8px 12px;border-top:1px solid var(--line)}
+.frame-actions{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.frame-actions button:last-child{margin-left:auto}
+.frame-panel p{margin:4px 0 0;color:var(--muted);font-size:12px}
+@media(max-width:1050px),(any-pointer:coarse){
+ .scene{display:flex;flex-direction:column}
+ .model-viewport{display:block;position:relative;flex:1;min-height:0;overflow:hidden}
+ .touch-dock{display:flex;justify-content:center;gap:5px;padding:5px max(8px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:#101c2b;border-top:1px solid var(--line);z-index:5}
+ .touch-dock button,.frame-actions button{min-height:44px}
+ .selection-count{left:8px;right:auto;bottom:26px;width:max-content;max-width:calc(100% - 16px);padding:0 6px 0 9px;font-size:13px}
+ .selection-main,.selection-actions{display:flex;align-items:center;gap:5px;min-height:44px}
+ .selection-summary{min-width:0;overflow-wrap:anywhere}
+ .selection-toggle,.selection-clear{display:block;flex:none;min-height:40px;padding:4px 7px;pointer-events:auto;font-size:12px}
+ .selection-count:not(.is-expanded) .selection-shape{display:none}
+ .selection-count.is-expanded .selection-shape{max-height:min(27dvh,180px);overflow:auto;pointer-events:auto;padding-bottom:8px}
+ .selection-count svg{margin-inline:auto}
+ .scene[data-panel="frame"] .selection-count{bottom:96px}
+ .scene[data-measuring="true"] .selection-count{visibility:hidden}
+ .status{bottom:5px;left:9px;right:9px}
+ .view-instructions{display:none}
+ .scene[data-measuring="true"] .touch-finish{display:block}
+}
+@media(min-width:1051px){
+ #openViews,#openLayers{display:none}
+}
+@media(max-width:1050px){
+ main{display:block;position:relative}
+ .toolbar{position:absolute;inset:auto 0 0;max-height:100%;z-index:4;display:block;pointer-events:none}
+ .view-controls,.measure-tools{display:none;margin:0;background:#142133;padding:8px;border-top:1px solid var(--line);gap:5px;justify-content:flex-start;align-items:center}
+ .scene[data-panel="views"] .view-controls,.scene[data-panel="measure"] .measure-tools,.scene[data-measuring="true"] .measure-tools{display:flex;flex-wrap:wrap}
+ .scene[data-panel="views"] .measure-tools{display:none}
+ .toolbar button,.toolbar select,.toolbar .bbs-link{min-height:44px;font-size:13px}
+ .view-controls,.measure-tools,.frame-panel{max-height:min(65dvh,100%);overflow:auto;overscroll-behavior:contain}
+ .toolbar .bbs-link{display:inline-flex;align-items:center}
+ .measure-tools output{max-width:none}
+ .scene[data-measuring="true"]:not([data-panel="measure"]) .measure-tools select{display:none}
+ .scene[data-panel="views"] .selection-count{visibility:hidden}
+ .touch-dock button{flex:1 1 0;max-width:190px;padding-inline:4px;font-size:13px}
+ #reviewSidebar{position:absolute;inset:0 0 0 auto;z-index:8;width:min(360px,48%);height:auto;box-shadow:-10px 0 32px #0008;visibility:hidden}
+ main[data-drawer-open] #reviewSidebar{visibility:visible}
+ .drawer-close{display:block;min-height:44px;margin-left:auto;margin-bottom:6px}
+ #reviewSidebar .layer label,#reviewSidebar .layer button{min-height:44px}
+ #reviewSidebar .layer input{width:17px;height:17px}
+ #reviewSidebar .layer-actions button{min-height:44px}
+}
+@media(max-width:700px){
+ header{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 7px;padding:6px 9px}
+ header>div{grid-column:1/-1;min-width:0;overflow-wrap:anywhere}
+ header h1{font-size:16px}
+ header p{margin-top:2px}
+ #languageLabel{grid-column:2;grid-row:2;transform:none!important}
+ #language{grid-column:3;grid-row:2}
+ #variant{grid-column:1;grid-row:2;min-width:0;width:100%}
+ header select{min-height:40px;font-size:12px;padding-inline:6px}
+ #reviewSidebar{inset:auto 0 0;width:100%;max-height:78%;border-radius:14px 14px 0 0;border:1px solid var(--line)}
+ .frame-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .frame-actions button{padding-inline:3px;font-size:12px}
+ .frame-actions button:last-child{margin-left:0}
+ .scene[data-panel="frame"] .selection-count{top:8px;bottom:auto}
+}
+main[data-pending] > :not(#pendingType){display:none} #pendingType{display:none;padding:48px 24px;color:#d9e8f5} main[data-pending] #pendingType{display:block} #pendingType p{max-width:42rem;line-height:1.8;color:#b8cada} .concrete-control{padding:12px 0;border-bottom:1px solid #2b3b50;margin-bottom:12px}.concrete-control label{display:flex;gap:8px;align-items:center;min-height:44px}#summary{font:600 13px system-ui;color:#addbe9}.resource-link,.bbs-link{background:white!important;color:#142133!important}#variant{min-width:6em}.concrete-control{display:block}.audit-row strong{display:block}aside{max-height:calc(100dvh - 110px)}main{height:calc(100dvh - 115px)}@media(max-width:1050px){aside{max-height:100dvh}}
+</style>
+
+<style>.model-resources{display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap;margin-top:4px}.resource-link{font:600 13px/1.5 system-ui;color:#a9ddff;text-underline-offset:3px}.res-zh,html:lang(zh) .res-en{display:none}html:lang(zh) .res-zh{display:inline}.model-resources a:focus-visible{outline:2px solid white}@media(max-width:700px){header{height:auto}.model-resources{gap:2px 12px}.model-resources a{min-height:26px;display:inline-flex;align-items:center}}#summary{font:600 13px system-ui;color:#addbe9}.resource-link,.bbs-link{background:white!important;color:#142133!important}#variant{min-width:6em}.concrete-control{display:block}.audit-row strong{display:block}aside{max-height:calc(100dvh - 110px)}main{height:calc(100dvh - 115px)}@media(max-width:1050px){aside{max-height:100dvh}}
+</style><style>.model-resources a{padding:3px 8px;border-radius:4px;text-decoration:none}.resource-link:hover{outline:1px solid #b2ddff}#variant{font-weight:650}</style><style>#uHover{position:fixed;z-index:20;pointer-events:none;background:#101e2d;color:#fce142;border:1px solid #fce142;border-radius:4px;padding:6px 9px;font:600 12px system-ui}</style><style>
+.series-members{list-style:none;padding:0;margin:6px 0;display:grid;gap:4px;font-size:12px;font-weight:400}
+.series-members li{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.series-members button{pointer-events:auto}
+.is-series .selection-shape{max-height:min(48dvh,380px);overflow:auto;pointer-events:auto}
+</style><style>
+/* Keep the model and its controls inside the viewport, even with a wrapped header. */
+html { height: 100%; overflow: hidden; }
+body { height: 100dvh; display: grid; grid-template-rows: auto minmax(0,1fr); overflow: hidden; }
+body > main { height: 100%; min-width: 0; min-height: 0; overflow: hidden; }
+main .scene, main .model-viewport { min-width: 0; min-height: 0; }
+main .scene { height: 100%; }
+main > aside { min-width: 0; min-height: 0; max-height: none; overflow-wrap: anywhere; }
+header, .toolbar, .status, .selection-count { overflow-wrap: anywhere; }
+header > div { min-width: 0; }
+header h1 { line-height: 1.2; }
+header .model-resources { min-width: 0; }
+header #languageLabel { display: none; }
+header select { max-width: 100%; }
+aside .controls { grid-template-columns: repeat(2,minmax(0,1fr)); }
+aside .controls label, aside .layer label { min-width: 0; }
+aside .section select, aside .section button, aside input, aside svg { max-width: 100%; }
+aside input[type=range] { margin-inline: 0; }
+#markSearch { display: block; width: 100%; margin-bottom: 6px; font: inherit; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 5px; padding: 6px; }
+aside .layer { grid-template-columns: minmax(0,1fr) auto; }
+.toolbar > *, .toolbar select, .measure-tools > * { min-width: 0; max-width: 100%; }
+.selection-count {
+ bottom: var(--popup-bottom, 76px);
+ max-height: var(--popup-room, 100%);
+ max-width: min(284px,calc(100% - 32px));
+ overflow: auto;
+ overscroll-behavior: contain;
+ pointer-events: auto;
+ scrollbar-width: thin;
+}
+.selection-count .selection-shape { max-height: none; overflow: visible; }
+.selection-count svg { display: block; width: auto; height: auto; max-width: min(260px,100%); max-height: 220px; }
+.selection-main, .selection-actions { flex-wrap: wrap; }
+.selection-main button { white-space: normal; }
+.status { right: 12px; }
+@media (max-width: 1050px) {
+ .selection-count { left: 8px; max-width: min(284px,calc(100% - 16px)); }
+}
+@media (max-width: 480px) {
+ .selection-count { max-width: min(284px,calc(100% - 102px)); }
+}
+
+</style><link rel="stylesheet" href="standard.css">
+<style data-navigation>
+.nav-search { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px; margin-bottom: 6px; }
+.nav-search #markSearch { margin: 0; min-width: 0; user-select: text; }
+.nav-search-clear { padding: 3px 8px; }
+.audit-row[data-nav-mark] { cursor: pointer; border-inline-start: 3px solid transparent; padding-inline-start: 4px; }
+.audit-row.nav-selected { border-inline-start-color: var(--mark-color); background: #36506c66; }
+.nav-check-target { display: inline-grid; place-items: center; width: 26px; min-height: 27px; vertical-align: middle; }
+.nav-check { margin: 0; width: 16px; height: 16px; accent-color: #78d5fa; cursor: pointer; }
+.nav-back { position: absolute; z-index: 3; top: 65px; right: 12px; max-width: calc(100% - 24px); padding: 4px 8px; font-size: 12px; }
+.nav-back:focus-visible { outline: 2px solid #81d7fa; }
+.nav-mark, .nav-location { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.nav-mark i { inline-size: 9px; block-size: 9px; flex: none; border-radius: 2px; }
+.nav-mark button, .nav-location button { padding: 2px 5px; font-size: 12px; min-height: 26px; }
+.nav-shape-mark { min-width: 0; flex: 1; text-align: left; }
+.nav-remove, .nav-location-step { flex: none; }
+.nav-location { font-size: 12px; margin-bottom: 2px; }
+.nav-selection { display: grid; gap: 3px; }
+.nav-selection small { font-variant-numeric: tabular-nums; }
+.selection-count .selection-summary::before {
+ content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px;
+ background: var(--selection-color, transparent); margin-inline-end: 5px; vertical-align: 1px;
+}
+@media (max-width: 1050px), (any-pointer: coarse) {
+ .nav-back { top: 6px; right: 8px; }
+ .nav-check-target { width: 44px; min-height: 44px; }
+ .nav-check { width: 19px; height: 19px; }
+ .audit-row[data-nav-mark] > button { min-height: 44px; }
+}
+@media (min-width: 720px) and (max-width: 1050px) and (max-height: 420px) {
+ .nav-back { right: 96px; }
+}
+</style>
+<link rel="stylesheet" href="chrome.css">
+<script src="qr.js" defer></script>
+<script src="presentation.js" defer></script>
+<link rel="stylesheet" href="mark-tree.css"><script src="mark-tree-order.js"></script><script src="mark-tree.js"></script></head>
+<body>
+<header data-viewer-chrome>
+ <div class="chrome-heading"><h1><span data-t="title"></span> <span id="modelVersion">Rev R01</span></h1><strong id="summary"></strong><p class="chrome-metadata"><span class="res-en">MPD0003-HDEC-GEN-CS-DET-0005 Rev.06 · — · mm · BBS R01 · 07-Dec-2026</span><span class="res-zh">MPD0003-HDEC-GEN-CS-DET-0005 Rev.06 · — · mm · 料表 R01 · 07-Dec-2026</span></p>
+  <nav class="model-resources" aria-label="PDF / Excel"><a class="resource-link" href="shop-drawing-1207.pdf" target="_blank" rel="noopener" data-document="0"><span class="res-en">Shop drawing PDF</span><span class="res-zh">深化图 PDF</span></a><a class="resource-link" href="bbs.pdf" target="_blank" rel="noopener" data-document="1"><span class="res-en">BBS PDF</span><span class="res-zh">料表 PDF</span></a><a class="resource-link" href="BBS-1207.xlsx" download data-document="2"><span class="res-en">Download Excel BBS</span><span class="res-zh">下载 Excel 料表</span></a><a class="resource-link" href="structure.pdf" target="_blank" rel="noopener" id="drawingLink" data-document="3"><span class="res-en">Structural drawing PDF</span><span class="res-zh">结构图 PDF</span></a></nav>
+ </div>
+ <div class="chrome-header-controls">
+  <label for="language" id="languageLabel"><span class="res-en">Language</span><span class="res-zh">语言切换</span></label>
+  <select autocomplete="off" id="language" aria-label="界面语言 / Interface language"><option value="zh">中文</option><option value="en" selected>English</option></select><select id="variant" aria-label="Member / 构件"></select><button type="button" id="themeToggle"><span class="res-en">Light</span><span class="res-zh">亮色</span></button><button type="button" id="saveImage"><span class="res-en">Save image</span><span class="res-zh">保存图片</span></button>
+ </div>
+</header>
+<main>
+ <section class="scene" aria-label="Interactive 3D model" id="scene" data-aria-label-cn="可旋转三维模型" data-aria-label-en="Interactive 3D model">
+  <div class="model-viewport"><canvas id="view" tabindex="0" aria-label="3D reinforcement model / 三维钢筋模型"></canvas>
+  <div id="selectionCount" class="selection-count" role="group" hidden></div>
+  <div class="status"><b id="sceneLabel"></b><strong id="dgReviewBadge"> · R01</strong><span class="view-instructions" data-cn="左键拖动框选 · 中键拖动平移 · Shift + 中键在三维中旋转 · 滚轮以指针为中心缩放" data-en="Left-drag to box select · Middle-drag to pan · Shift + middle-drag to orbit in 3D · Scroll to zoom at the pointer">Left-drag to box select · Middle-drag to pan · Shift + middle-drag to orbit in 3D · Scroll to zoom at the pointer</span></div>
+  <div class="toolbar" data-viewer-toolbar>
+<div class="view-controls" id="viewControls">
+   <button data-view="iso" aria-pressed="true" data-cn="轴测" data-en="Isometric">Isometric</button><button data-view="top" data-cn="俯视" data-en="Plan">Plan</button>
+   <button data-view="a" data-cn="A–A 纵向" data-en="A–A longitudinal">A–A longitudinal</button><button data-view="b" data-cn="B–B 横向" data-en="B–B transverse">B–B transverse</button>
+   <select id="direction" aria-label="View direction" data-aria-label-cn="方向视图" data-aria-label-en="View direction"><option value="iso" data-cn="方向视图" data-en="View direction">View direction</option><option value="front" data-cn="前视 · 沿 +Y" data-en="Front · Along +Y">Front · Along +Y</option><option value="back" data-cn="后视 · 沿 −Y" data-en="Rear · Along −Y">Rear · Along −Y</option><option value="left" data-cn="左视 · 沿 +X" data-en="Left · Along +X">Left · Along +X</option><option value="right" data-cn="右视 · 沿 −X" data-en="Right · Along −X">Right · Along −X</option><option value="top" data-cn="俯视 · 沿 −Z" data-en="Plan · Along −Z">Plan · Along −Z</option><option value="bottom" data-cn="仰视 · 沿 +Z" data-en="Underside · Along +Z">Underside · Along +Z</option></select><button id="zoomOut" class="zoom-button" aria-label="Zoom out" data-aria-label-cn="缩小" data-aria-label-en="Zoom out">−</button><button id="zoomIn" class="zoom-button" aria-label="Zoom in" data-aria-label-cn="放大" data-aria-label-en="Zoom in">+</button><button id="reset" data-cn="复位" data-en="Reset">Reset</button><button id="bestAngle" type="button" data-cn="最佳角度" data-en="Best angle">Best angle</button><a id="bbsLink" class="bbs-link" href="bbs.pdf" target="_blank" rel="noopener"><span class="res-en">View BBS PDF</span><span class="res-zh">查看 BBS PDF</span></a>
+   </div>
+<div class="measure-tools" id="measureTools">   <select id="measureMode" aria-label="Planar measurement" disabled title="Switch to a section or orthographic view." data-aria-label-cn="平面测量" data-aria-label-en="Planar measurement" data-title-cn="请先切换到剖面或正投影视图" data-title-en="Switch to a section or orthographic view."><option value="" data-cn="测量 · 关闭" data-en="Measure · Off">Measure · Off</option><option value="linear" data-cn="线性距离" data-en="Linear distance">Linear distance</option><option value="aligned" data-cn="对齐距离" data-en="Aligned distance">Aligned distance</option><option value="angle" data-cn="角度" data-en="Angle">Angle</option></select><button id="measureClear" data-cn="清除测量" data-en="Clear measurement">Clear measurement</button>
+   <button id="finishMeasure" class="touch-finish" type="button" data-cn="完成" data-en="Done">Done</button>
+   <output id="measureResult" aria-live="polite" style="background:#18283b;color:#ffe27a;padding:5px 8px;border-radius:6px"></output>
+   </div>
+</div>
+  <div id="framePanel" class="frame-panel" hidden>
+   <div class="frame-actions" role="group" aria-label="Box selection mode" data-aria-label-cn="框选方式" data-aria-label-en="Box selection mode">
+    <button type="button" data-frame-mode="replace" aria-pressed="true" data-cn="新选" data-en="Replace">Replace</button>
+    <button type="button" data-frame-mode="add" aria-pressed="false" data-cn="加选" data-en="Add">Add</button>
+    <button type="button" data-frame-mode="remove" aria-pressed="false" data-cn="减选" data-en="Remove">Remove</button>
+    <button type="button" id="finishFrame" data-cn="完成" data-en="Done">Done</button>
+   </div>
+   <p data-cn="单指拖框。向右只选框内，向左包含相交。" data-en="Drag with one finger. Rightward selects enclosed bars, leftward includes crossing bars.">Drag with one finger. Rightward selects enclosed bars, leftward includes crossing bars.</p>
+  </div>
+  <div id="message" role="status"></div><span id="scaleLabel"></span></div>
+  <nav class="touch-dock" aria-label="Model tools" data-aria-label-cn="模型工具" data-aria-label-en="Model tools">
+   <button id="openViews" type="button" aria-controls="viewControls" aria-expanded="false" data-cn="视图" data-en="Views">Views</button>
+   <button id="openLayers" type="button" aria-controls="reviewSidebar" aria-expanded="false" data-cn="图层" data-en="Layers">Layers</button>
+   <button id="openFrame" type="button" aria-controls="framePanel" aria-expanded="false" data-cn="框选" data-en="Box select">Box select</button>
+   <button id="openMeasure" type="button" aria-controls="measureTools" aria-expanded="false" data-cn="测量" data-en="Measure">Measure</button>
+  </nav>
+ </section>
+ <aside id="reviewSidebar" data-viewer-sidebar aria-label="Layers" data-aria-label-cn="显示图层" data-aria-label-en="Layers">
+  <button id="closeLayers" class="drawer-close" type="button" data-cn="收起" data-en="Collapse">Collapse</button>
+  <h2 data-cn="显示图层" data-en="Layers">Layers</h2>
+  <label style="display:block;padding:12px 0;margin-bottom:10px;border-bottom:1px solid #425363"><input id="fixedConcrete" type="checkbox" checked> <span data-cn="混凝土轮廓" data-en="Concrete outline">Concrete outline</span></label><div class="layer-actions"><button type="button" id="layersAll" data-cn="全选" data-en="Select all">Select all</button><button type="button" id="layersNone" data-cn="反选" data-en="Invert selection">Invert selection</button></div>
+  <div class="layers" id="layers"></div>
+  <div class="section">
+   <h2 data-cn="自定义剖切 · mm" data-en="Custom section · mm">Custom section · mm</h2>
+   <label><input type="checkbox" id="cutEnabled"><span data-cn="启用剖切" data-en="Enable section">Enable section</span></label>
+   <div class="controls">
+    <label><span data-cn="法向轴" data-en="Normal axis">Normal axis</span><select id="cutAxis"><option value="0" data-cn="X · 横剖" data-en="X · Transverse">X · Transverse</option><option value="1" selected data-cn="Y · 纵剖" data-en="Y · Longitudinal">Y · Longitudinal</option><option value="2" data-cn="Z · 水平剖" data-en="Z · Horizontal">Z · Horizontal</option></select></label>
+    <label><span data-cn="显示范围" data-en="Section extent">Section extent</span><select id="cutSide"><option value="slice" data-cn="薄层剖切" data-en="Slice">Slice</option><option value="less" data-cn="保留 ≤ 位置" data-en="Keep ≤ position">Keep ≤ position</option><option value="more" data-cn="保留 ≥ 位置" data-en="Keep ≥ position">Keep ≥ position</option></select></label>
+    <label><span data-cn="位置" data-en="Position">Position</span><input id="cutPosition" type="number" value="1050" step="10"></label>
+    <label><span data-cn="薄层厚度" data-en="Slice thickness">Slice thickness</span><input id="cutThickness" type="number" value="150" min="0" max="35000" step="10"></label>
+   </div>
+   <input id="cutSlider" type="range" min="0" max="3050" value="1050" step="1" aria-label="Section position" data-aria-label-cn="剖切位置" data-aria-label-en="Section position">
+   <button id="cutFace" data-cn="正对剖面" data-en="Face section">Face section</button><button id="cutClear" data-cn="取消剖切" data-en="Clear section">Clear section</button>
+   <label><span data-cn="剖切图名称" data-en="Section name">Section name</span><input id="cutName" type="text" maxlength="40" placeholder="Grid" data-placeholder-en="Grid" data-placeholder-cn="轴线"></label>
+   <button id="cutSave" data-cn="新增剖切图" data-en="Save section">Save section</button>
+   <select id="savedCuts" aria-label="Saved sections" data-aria-label-cn="已保存剖切图" data-aria-label-en="Saved sections"><option value="" data-cn="选择已保存剖切图" data-en="Select a saved section">Select a saved section</option></select><button id="cutDelete" data-cn="删除" data-en="Delete">Delete</button>
+   <p class="note" id="cutInfo" data-cn="剖切位置以模型原点计；剖切图仅在本次打开期间保留。截面显示薄层内钢筋投影，不等同于出图详图。" data-en="Section coordinates are relative to the model origin. Sections exist only while this page is open. Slice views project the bars within the slice.">Section coordinates are relative to the model origin. Sections exist only while this page is open. Slice views project the bars within the slice.</p>
+  </div>
+  <div class="section">
+   <h2 data-cn="按钢筋编号筛选" data-en="Filter by bar mark">Filter by bar mark</h2>
+   <label for="barMark" data-en="Bar mark" data-cn="钢筋编号">Bar mark</label>
+   <input type="search" id="markSearch" aria-label="Search bar marks" placeholder="Search bar marks" data-aria-label-en="Search bar marks" data-aria-label-cn="搜索钢筋编号" data-placeholder-en="Search bar marks" data-placeholder-cn="搜索钢筋编号">
+   <select id="barMark" style="width:100%"><option value="" data-cn="全部编号" data-en="All bar marks">All bar marks</option></select>
+   <button id="clearSelection" data-cn="取消选择 · Esc" data-en="Clear selection · Esc">Clear selection · Esc</button><button id="restoreHidden" disabled data-cn="恢复隐藏钢筋" data-en="Restore hidden groups">Restore hidden groups</button>
+   <p class="note" data-cn="点击钢筋选择同编号整组。左键从左往右全包围框选，从右往左交叉框选。Ctrl 加选，Shift 减选，Esc 或空白处右键取消。" data-en="Click a bar to select its mark group. Drag left to right to select enclosed bars or right to left to include crossing bars. Ctrl adds, Shift removes, and Esc or right-clicking empty space clears.">Click a bar to select its mark group. Drag left to right to select enclosed bars or right to left to include crossing bars. Ctrl adds, Shift removes, and Esc or right-clicking empty space clears.</p>
+   <label for="focusMode" data-cn="显示方式" data-en="Display mode">Display mode</label>
+   <select id="focusMode" style="width:100%"><option value="dim" data-cn="高亮选中，其他变灰" data-en="Highlight selection, dim others">Highlight selection, dim others</option><option value="only" data-cn="只显示选中" data-en="Selection only">Selection only</option></select>
+   </div>
+
+  <div class="section"><label for="explode" data-cn="分层展开" data-en="Explode layers">Explode layers</label><input id="explode" type="range" min="0" max="100" value="0"><p class="note" data-cn="展开只改变显示位置。" data-en="Exploding layers offsets their display positions.">Exploding layers offsets their display positions.</p></div>
+  <div class="section detail" id="picked" aria-live="polite"></div>
+  <div id="auditList" hidden></div>
+  <div class="section"><h2 data-cn="平面朝向与标高基准" data-en="Orientation and elevations">Orientation and elevations</h2><p class="note" data-cn="A/1 为平面原点。X 指向 8 轴，Y 指向 D 轴，Z 为结构标高。A–A 沿 X、B–B 沿 Y，分别在当前构件中心剖切。" data-en="Grid A/1 is the origin. X points to Grid 8, Y to Grid D; Z is the structural elevation. A–A runs along X and B–B along Y through the current member.">Grid A/1 is the origin. X points to Grid 8, Y to Grid D; Z is the structural elevation. A–A runs along X and B–B along Y through the current member.</p></div>
+  <section class="section"><h2 data-cn="图纸核对事项" data-en="Drawing review">Drawing review</h2><p id="subtitle" class="note important"></p><div id="issues"></div><a id="reviewLink" class="drawing-link" data-cn="审图记录" data-en="Drawing review" target="_blank" rel="noopener">Drawing review</a></section>
+  <div class="section"><h2 data-cn="保护层与钢筋净距" data-en="Concrete cover and bar clearance">Concrete cover and bar clearance</h2><p class="note" id="clearanceStatus" data-cn="按编号查看本版试排和待确认项。警示着色对应有审查事项的钢筋组。" data-en="Inspect the trial notes for each mark. Warning colours identify groups flagged for review.">Inspect the trial notes for each mark. Warning colours identify groups flagged for review.</p><label><input type="checkbox" id="showWarnings"><span data-cn="整根警示着色" data-en="Color bars with warnings">Color bars with warnings</span></label></div>
+  
+  <details class="section"><summary data-cn="操作说明" data-en="Controls">Controls</summary><p id="help" class="note"></p></details></aside>
+</main>
+<div id="barContextMenu" hidden role="menu" aria-label="Bar group actions" data-aria-label-cn="钢筋组操作" data-aria-label-en="Bar group actions"><strong id="contextMark"></strong><button id="hideBarGroup" role="menuitem" data-cn="隐藏该组钢筋" data-en="Hide group">Hide group</button><label><span data-cn="修改颜色" data-en="Change color">Change color</span><input id="barColor" type="color" aria-label="Bar group color" data-aria-label-cn="钢筋组颜色" data-aria-label-en="Bar group color"></label><button id="resetBarColor" role="menuitem" data-cn="恢复默认颜色" data-en="Restore default color">Restore default color</button></div>
+<script src="model-data.js" defer></script>
+<script src="navigator.js" defer></script><script src="viewer.js" defer></script><script>document.addEventListener("DOMContentLoaded", () => installMemberNavigation());</script>
+<script src="layout.js" defer></script>
+<script>document.addEventListener("DOMContentLoaded",()=>RebarPresentation.install(()=>({draw:render,resize:schedule,canvas})));</script>
+</body></html>
