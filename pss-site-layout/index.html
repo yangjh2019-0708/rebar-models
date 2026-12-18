@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Masdar 400kV Substation · Site Layout 3D Model</title>
+<script>(function(){var r=document.documentElement,q=new URLSearchParams(location.search),s;try{s=localStorage.getItem('rebar-viewer-theme')}catch(e){}r.dataset.theme=q.get('theme')==='light'||(!q.has('theme')&&s==='light')?'light':'dark';if(q.get('lang')==='zh')r.lang='zh-CN';})();</script>
+<!-- reference viewer chrome: inline styles shared by the rebar model library -->
+<style>
+:root{color-scheme:dark;--bg:#0c1522;--panel:#142133;--line:#2b3b50;--muted:#acbed0;--text:#f2f7ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+header{padding:16px 22px;background:#101c2b;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:22px;margin:0}header p{margin:4px 0 0;color:var(--muted);font-size:12px}button,select{font:inherit;color:var(--text);background:#1b2b40;border:1px solid #3b4f68;border-radius:6px;padding:6px 10px;cursor:pointer}
+button:hover,select:hover,button[aria-pressed=true]{border-color:#81d7fa;background:#254056}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #81d7fa}
+main{display:grid;grid-template-columns:minmax(0,1fr) 296px;min-height:calc(100dvh - 80px)}.scene{position:relative;min-height:560px;overflow:hidden;background:radial-gradient(ellipse at 52% 42%,#1c3046,#0b1421 77%)}
+canvas{width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}@media(pointer:fine){canvas,canvas:active{cursor:default}canvas[data-gesture="frame"]{cursor:crosshair}canvas[data-gesture="pan"],canvas[data-gesture="orbit"]{cursor:grabbing}}
+.toolbar{position:absolute;top:13px;left:13px;right:13px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}.toolbar>*{pointer-events:auto}.zoom-button{min-width:42px;min-height:40px;font-weight:700}@media(pointer:coarse){.toolbar button{min-height:44px}}
+.status{position:absolute;bottom:15px;left:15px;right:15px;color:var(--muted);font-size:12px;pointer-events:none}.status b{color:var(--text)}
+aside{background:var(--panel);border-left:1px solid var(--line);padding:15px 16px;overflow:auto}h2{font-size:14px;margin:0 0 10px}
+.layer-actions{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.layer-actions button{margin:0}.layers{display:grid;gap:5px}.layer{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px}.layer label{display:flex;align-items:center;gap:7px;min-height:33px}.swatch{width:10px;height:10px;border-radius:3px}.solo{font-size:11px;padding:3px 7px}.section{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.note{color:var(--muted);font-size:12px;margin:6px 0 0}.important{color:#ffc88e}.detail{min-height:42px}.detail strong{display:block;color:var(--text)}#explode{width:100%;accent-color:#7ed7f7}summary{cursor:pointer;font-weight:600}ul{padding-left:17px}.source{font-size:11px;color:var(--muted);margin-top:14px}
+
+
+input[type=number],input[type=text]{width:100%;background:#0c1522;color:#f2f7ff;border:1px solid #3b4f68;border-radius:5px;padding:6px;font:inherit}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:7px}.controls label{font-size:12px}#cutSlider{width:100%}#auditList{max-height:380px;overflow:auto}.audit-row{border-bottom:1px solid #2b3b50;padding:8px 0;font-size:12px}.audit-row button{font-size:12px;padding:3px 7px}.badge{color:#ffc88e}.section select{max-width:100%}
+html{height:100%;overflow:hidden}
+body{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+main{min-height:0;height:100%;overflow:hidden}
+.scene{min-height:0;height:100%;min-width:0}
+aside{min-height:0;height:100%;overflow-y:auto;overscroll-behavior:contain}
+/* Prevent accidental text highlighting while manipulating the model. */
+html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.selection-count{position:absolute;left:16px;bottom:76px;z-index:1;padding:9px 14px;border:1px solid #67bdd9;border-radius:8px;background:#101c2b;color:#f2f7ff;font-size:16px;font-weight:700;pointer-events:none}
+.selection-count{width:max-content;max-width:min(284px,calc(100% - 32px))}
+.selection-count svg{display:block;width:min(252px,65vw);height:auto;margin-top:5px}
+.selection-count small{display:block;font-size:12px;font-weight:400;color:#c8d8e8}
+.measure-tools{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.measure-tools output{max-width:300px}.measure-tools output:empty{display:none}.measure-tools :disabled{opacity:.4;cursor:not-allowed}
+.bbs-link{background:#21364c;color:#f3f7ff;padding:8px 12px;border-radius:6px;text-decoration:none;align-self:center}
+.drawing-link{color:#9ed9ff;text-underline-offset:3px}
+#barContextMenu{position:fixed;z-index:1000;background:#142337;color:#f2f7ff;border:1px solid #45617c;border-radius:8px;padding:8px;min-width:180px;box-shadow:0 6px 24px #0008}#barContextMenu[hidden]{display:none}#barContextMenu button,#barContextMenu label{display:block;width:100%;margin:4px 0;text-align:left}#barContextMenu input{vertical-align:middle;width:48px;height:28px;margin-left:12px}
+.model-viewport,.view-controls{display:contents}
+.touch-dock,.drawer-close,.selection-toggle,.selection-clear,.touch-finish{display:none}
+[hidden]{display:none!important}
+.frame-panel{position:absolute;bottom:0;left:0;right:0;z-index:4;background:#142133;padding:8px 12px;border-top:1px solid var(--line)}
+.frame-actions{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.frame-actions button:last-child{margin-left:auto}
+.frame-panel p{margin:4px 0 0;color:var(--muted);font-size:12px}
+@media(max-width:1050px),(any-pointer:coarse){
+ .scene{display:flex;flex-direction:column}
+ .model-viewport{display:block;position:relative;flex:1;min-height:0;overflow:hidden}
+ .touch-dock{display:flex;justify-content:center;gap:5px;padding:5px max(8px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:#101c2b;border-top:1px solid var(--line);z-index:5}
+ .touch-dock button,.frame-actions button{min-height:44px}
+ .selection-count{left:8px;right:auto;bottom:26px;width:max-content;max-width:calc(100% - 16px);padding:0 6px 0 9px;font-size:13px}
+ .selection-main,.selection-actions{display:flex;align-items:center;gap:5px;min-height:44px}
+ .selection-summary{min-width:0;overflow-wrap:anywhere}
+ .selection-toggle,.selection-clear{display:block;flex:none;min-height:40px;padding:4px 7px;pointer-events:auto;font-size:12px}
+ .selection-count:not(.is-expanded) .selection-shape{display:none}
+ .selection-count.is-expanded .selection-shape{max-height:min(27dvh,180px);overflow:auto;pointer-events:auto;padding-bottom:8px}
+ .selection-count svg{margin-inline:auto}
+ .scene[data-panel="frame"] .selection-count{bottom:96px}
+ .scene[data-measuring="true"] .selection-count{visibility:hidden}
+ .status{bottom:5px;left:9px;right:9px}
+ .view-instructions{display:none}
+ .scene[data-measuring="true"] .touch-finish{display:block}
+}
+@media(min-width:1051px){
+ #openViews,#openLayers{display:none}
+}
+@media(max-width:1050px){
+ main{display:block;position:relative}
+ .toolbar{position:absolute;inset:auto 0 0;max-height:100%;z-index:4;display:block;pointer-events:none}
+ .view-controls,.measure-tools{display:none;margin:0;background:#142133;padding:8px;border-top:1px solid var(--line);gap:5px;justify-content:flex-start;align-items:center}
+ .scene[data-panel="views"] .view-controls,.scene[data-panel="measure"] .measure-tools,.scene[data-measuring="true"] .measure-tools{display:flex;flex-wrap:wrap}
+ .scene[data-panel="views"] .measure-tools{display:none}
+ .toolbar button,.toolbar select,.toolbar .bbs-link{min-height:44px;font-size:13px}
+ .view-controls,.measure-tools,.frame-panel{max-height:min(65dvh,100%);overflow:auto;overscroll-behavior:contain}
+ .toolbar .bbs-link{display:inline-flex;align-items:center}
+ .measure-tools output{max-width:none}
+ .scene[data-measuring="true"]:not([data-panel="measure"]) .measure-tools select{display:none}
+ .scene[data-panel="views"] .selection-count{visibility:hidden}
+ .touch-dock button{flex:1 1 0;max-width:190px;padding-inline:4px;font-size:13px}
+ #reviewSidebar{position:absolute;inset:0 0 0 auto;z-index:8;width:min(360px,48%);height:auto;box-shadow:-10px 0 32px #0008;visibility:hidden}
+ main[data-drawer-open] #reviewSidebar{visibility:visible}
+ .drawer-close{display:block;min-height:44px;margin-left:auto;margin-bottom:6px}
+ #reviewSidebar .layer label,#reviewSidebar .layer button{min-height:44px}
+ #reviewSidebar .layer input{width:17px;height:17px}
+ #reviewSidebar .layer-actions button{min-height:44px}
+}
+@media(max-width:700px){
+ header{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 7px;padding:6px 9px}
+ header>div{grid-column:1/-1;min-width:0;overflow-wrap:anywhere}
+ header h1{font-size:16px}
+ header p{margin-top:2px}
+ #languageLabel{grid-column:2;grid-row:2;transform:none!important}
+ #language{grid-column:3;grid-row:2}
+ #variant{grid-column:1;grid-row:2;min-width:0;width:100%}
+ header select{min-height:40px;font-size:12px;padding-inline:6px}
+ #reviewSidebar{inset:auto 0 0;width:100%;max-height:78%;border-radius:14px 14px 0 0;border:1px solid var(--line)}
+ .frame-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .frame-actions button{padding-inline:3px;font-size:12px}
+ .frame-actions button:last-child{margin-left:0}
+ .scene[data-panel="frame"] .selection-count{top:8px;bottom:auto}
+}
+</style>
+<style>.model-resources{display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap;margin-top:4px}.resource-link{font:600 13px/1.5 system-ui;color:#a9ddff;text-underline-offset:3px}.res-zh,html:lang(zh) .res-en{display:none}html:lang(zh) .res-zh{display:inline}.model-resources a:focus-visible{outline:2px solid white}@media(max-width:700px){header{height:auto}.model-resources{gap:2px 12px}.model-resources a{min-height:26px;display:inline-flex;align-items:center}}</style>
+<style>
+/* Keep the model and its controls inside the viewport, even with a wrapped header. */
+html { height: 100%; overflow: hidden; }
+body { height: 100dvh; display: grid; grid-template-rows: auto minmax(0,1fr); overflow: hidden; }
+body > main { height: 100%; min-width: 0; min-height: 0; overflow: hidden; }
+main .scene, main .model-viewport { min-width: 0; min-height: 0; }
+main .scene { height: 100%; }
+main > aside { min-width: 0; min-height: 0; max-height: none; overflow-wrap: anywhere; }
+header, .toolbar, .status, .selection-count { overflow-wrap: anywhere; }
+header > div { min-width: 0; }
+header h1 { line-height: 1.2; }
+header .model-resources { min-width: 0; }
+header #languageLabel { display: none; }
+header select { max-width: 100%; }
+aside .controls { grid-template-columns: repeat(2,minmax(0,1fr)); }
+aside .controls label, aside .layer label { min-width: 0; }
+aside .section select, aside .section button, aside input, aside svg { max-width: 100%; }
+aside input[type=range] { margin-inline: 0; }
+#markSearch { display: block; width: 100%; margin-bottom: 6px; font: inherit; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 5px; padding: 6px; }
+aside .layer { grid-template-columns: minmax(0,1fr) auto; }
+.toolbar > *, .toolbar select, .measure-tools > * { min-width: 0; max-width: 100%; }
+.selection-count {
+ bottom: var(--popup-bottom, 76px);
+ max-height: var(--popup-room, 100%);
+ max-width: min(284px,calc(100% - 32px));
+ overflow: auto;
+ overscroll-behavior: contain;
+ pointer-events: auto;
+ scrollbar-width: thin;
+}
+.selection-count .selection-shape { max-height: none; overflow: visible; }
+.selection-count svg { display: block; width: auto; height: auto; max-width: min(260px,100%); max-height: 220px; }
+.selection-main, .selection-actions { flex-wrap: wrap; }
+.selection-main button { white-space: normal; }
+.status { right: 12px; }
+@media (max-width: 1050px) {
+ .selection-count { left: 8px; max-width: min(284px,calc(100% - 16px)); }
+}
+@media (max-width: 480px) {
+ .selection-count { max-width: min(284px,calc(100% - 102px)); }
+}
+
+</style>
+<style data-navigation>
+.nav-search { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px; margin-bottom: 6px; }
+.nav-search #markSearch { margin: 0; min-width: 0; user-select: text; }
+.nav-search-clear { padding: 3px 8px; }
+.audit-row[data-nav-mark] { cursor: pointer; border-inline-start: 3px solid transparent; padding-inline-start: 4px; }
+.audit-row.nav-selected { border-inline-start-color: var(--mark-color); background: #36506c66; }
+.nav-check-target { display: inline-grid; place-items: center; width: 26px; min-height: 27px; vertical-align: middle; }
+.nav-check { margin: 0; width: 16px; height: 16px; accent-color: #78d5fa; cursor: pointer; }
+.nav-back { position: absolute; z-index: 3; top: 65px; right: 12px; max-width: calc(100% - 24px); padding: 4px 8px; font-size: 12px; }
+.nav-back:focus-visible { outline: 2px solid #81d7fa; }
+.nav-mark, .nav-location { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.nav-mark i { inline-size: 9px; block-size: 9px; flex: none; border-radius: 2px; }
+.nav-mark button, .nav-location button { padding: 2px 5px; font-size: 12px; min-height: 26px; }
+.nav-shape-mark { min-width: 0; flex: 1; text-align: left; }
+.nav-remove, .nav-location-step { flex: none; }
+.nav-location { font-size: 12px; margin-bottom: 2px; }
+.nav-selection { display: grid; gap: 3px; }
+.nav-selection small { font-variant-numeric: tabular-nums; }
+.selection-count .selection-summary::before {
+ content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px;
+ background: var(--selection-color, transparent); margin-inline-end: 5px; vertical-align: 1px;
+}
+@media (max-width: 1050px), (any-pointer: coarse) {
+ .nav-back { top: 6px; right: 8px; }
+ .nav-check-target { width: 44px; min-height: 44px; }
+ .nav-check { width: 19px; height: 19px; }
+ .audit-row[data-nav-mark] > button { min-height: 44px; }
+}
+@media (min-width: 720px) and (max-width: 1050px) and (max-height: 420px) {
+ .nav-back { right: 96px; }
+}
+</style>
+<link rel="stylesheet" href="chrome.css">
+<link rel="stylesheet" href="mark-tree.css">
+<link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+<header data-viewer-chrome>
+ <div class="chrome-heading"><h1><span data-i18n="title">Masdar 400kV Substation · Site Layout 3D Model</span> <span id="modelVersion">V01</span></h1><strong id="summary"></strong><p class="chrome-metadata"><span class="res-en">GAD-0001 Rev04 · DET-0018 Rev.06 · DET-0026 Rev.02 · mm · UTM 40N · ±0.000 = +29.50 m (road top) · 18-Dec-2026</span><span class="res-zh">GAD-0001 Rev04 · DET-0018 Rev.06 · DET-0026 Rev.02 · mm · UTM 40N · ±0.000 = 道路顶 +29.50 m · 18-Dec-2026</span></p>
+ </div>
+ <div class="chrome-header-controls">
+  <label for="language" id="languageLabel" data-i18n="language">Language</label>
+  <select autocomplete="off" id="language" data-i18n-aria="languageAria" aria-label="Interface language / 界面语言"><option value="zh">中文</option><option value="en" selected>English</option></select><select id="variant" data-i18n-aria="variantAria" aria-label="Building"><option value="">Whole site</option></select><button type="button" id="themeToggle" aria-pressed="false">Light</button><button type="button" id="saveImage" data-i18n="saveImage">Save image</button>
+ </div>
+</header>
+<main>
+ <section class="scene" data-i18n-aria="sceneAria" aria-label="Interactive 3D model" data-measuring="false">
+  <div class="model-viewport">
+  <canvas id="view" tabindex="0" data-i18n-aria="canvasAria" aria-label="Site model"></canvas>
+  <canvas id="overlay" aria-hidden="true"></canvas>
+  <div id="selectionCount" class="selection-count" role="group" hidden></div>
+  <div class="status"><b id="sceneLabel"></b></div><span class="view-instructions chrome-legend" data-i18n="instructions"></span>
+  <span id="scaleLabel"></span>
+  <div class="toolbar" data-viewer-toolbar>
+   <div class="view-controls" id="viewControls">
+    <button data-view="iso" aria-pressed="true" data-i18n="iso">Isometric</button><button data-view="top" aria-pressed="false" data-i18n="plan">Plan</button>
+    <select id="direction" data-i18n-aria="direction" aria-label="View direction"><option value="iso" data-i18n="direction">View direction</option><option value="front" data-i18n="v_front"></option><option value="back" data-i18n="v_back"></option><option value="left" data-i18n="v_left"></option><option value="right" data-i18n="v_right"></option><option value="top" data-i18n="v_top"></option><option value="bottom" data-i18n="v_bottom"></option></select><button id="zoomOut" class="zoom-button" data-i18n-aria="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" class="zoom-button" data-i18n-aria="zoomIn" aria-label="Zoom in">+</button><span class="reset-tools"><button id="reset" data-i18n="reset">Reset</button><button id="bestAngle" type="button" data-i18n-aria="bestAngle" data-i18n-title="bestAngleTitle" aria-label="Best angle">⌖</button></span>
+   </div>
+   <div class="measure-tools" id="measureTools"><select id="measureMode" data-i18n-aria="measureAria" aria-label="Planar measurement" disabled><option value="" data-i18n="m_off">Measure · Off</option><option value="linear" data-i18n="m_linear">Linear distance</option><option value="aligned" data-i18n="m_aligned">Aligned distance</option><option value="angle" data-i18n="m_angle">Angle</option></select><button id="measureClear" disabled data-i18n="measureClear">Clear measurement</button>
+    <button id="finishMeasure" class="touch-finish" type="button" data-i18n="done">Done</button>
+    <output id="measureResult" aria-live="polite" style="background:#18283b;color:#ffe27a;padding:5px 8px;border-radius:6px"></output>
+   </div>
+  </div>
+  <div id="framePanel" class="frame-panel" hidden>
+   <div class="frame-actions" role="group" data-i18n-aria="frameAria" aria-label="Box selection mode">
+    <button type="button" data-frame-mode="replace" aria-pressed="true" data-i18n="f_replace">Replace</button>
+    <button type="button" data-frame-mode="add" aria-pressed="false" data-i18n="f_add">Add</button>
+    <button type="button" data-frame-mode="remove" aria-pressed="false" data-i18n="f_remove">Remove</button>
+    <button type="button" id="finishFrame" data-i18n="done">Done</button>
+   </div>
+   <p data-i18n="frameNote"></p>
+  </div>
+  </div>
+  <nav class="touch-dock" data-i18n-aria="toolsAria" aria-label="Model tools">
+   <button id="openViews" type="button" aria-controls="viewControls" aria-expanded="false" data-i18n="d_views">Views</button>
+   <button id="openLayers" type="button" aria-controls="reviewSidebar" aria-expanded="false" data-i18n="d_layers">Layers</button>
+   <button id="openFrame" type="button" aria-controls="framePanel" aria-expanded="false" data-i18n="d_frame">Box select</button>
+   <button id="openMeasure" type="button" aria-controls="measureTools" aria-expanded="false" data-i18n="d_measure">Measure</button>
+  </nav>
+  <button type="button" class="nav-back" id="navBack" hidden data-i18n="back">Back to previous view</button><p class="chrome-note" id="chromeNote" role="status" hidden></p>
+ </section>
+ <aside id="reviewSidebar" data-viewer-sidebar data-i18n-aria="sidebarAria" aria-label="Layers">
+  <button id="closeLayers" class="drawer-close" type="button" data-i18n="collapse">Collapse</button>
+  <h2 data-i18n="layersHead">Layers &amp; buildings</h2>
+  <div class="tree-sticky"><div class="nav-search"><input id="markSearch" type="search" data-i18n-ph="search" data-i18n-aria="search" placeholder="Search" aria-label="Search"><button type="button" class="nav-search-clear" id="searchClear" data-i18n="clear">Clear</button></div></div>
+  <label class="concrete-toggle" style="display:block;padding:12px 0;margin-bottom:10px;border-bottom:1px solid #425363"><input type="checkbox" id="toggle-concrete" checked> <span data-i18n="concrete">Concrete outline</span></label><div class="layer-actions"><button type="button" id="layersAll" data-i18n="selectAll">Select all</button><button type="button" id="layersNone" data-i18n="selectNone">Select none</button><button class="tree-layer-action" type="button" id="layersInvert" data-i18n="invert">Invert</button></div>
+  <div class="tree-types" id="layerTypes"></div>
+  <div class="mark-tree" id="markTree"></div>
+  <div class="section">
+   <h2 data-i18n="selHead">Selection</h2>
+   <button id="clearSelection" data-i18n="clearSel">Clear selection · Esc</button><button id="restoreHidden" disabled data-i18n="restoreHidden">Restore hidden elements</button>
+   <p class="note" data-i18n="selNote"></p>
+   <label for="focusMode" data-i18n="displayMode">Display mode</label>
+   <select id="focusMode" style="width:100%"><option value="dim" data-i18n="fm_dim">Highlight selection, dim others</option><option value="only" data-i18n="fm_only">Selection only</option></select>
+  </div>
+  <div class="section">
+   <h2 data-i18n="cutHead">Custom section · mm</h2>
+   <label><input type="checkbox" id="cutEnabled"> <span data-i18n="cutEnable">Enable section</span></label>
+   <div class="controls">
+    <label><span data-i18n="cutAxis">Normal axis</span><select id="cutAxis"><option value="0" data-i18n="ax_x"></option><option value="1" data-i18n="ax_y"></option><option value="2" selected data-i18n="ax_z"></option></select></label>
+    <label><span data-i18n="cutSide">Section extent</span><select id="cutSide"><option value="slice" data-i18n="cs_slice"></option><option value="less" selected data-i18n="cs_less"></option><option value="more" data-i18n="cs_more"></option></select></label>
+    <label><span data-i18n="cutPos">Position</span><input id="cutPosition" type="number" value="1500" step="10"></label>
+    <label><span data-i18n="cutThick">Slice thickness</span><input id="cutThickness" type="number" value="300" min="1" max="400000" step="10"></label>
+   </div>
+   <input id="cutSlider" type="range" min="-3000" max="40000" value="1500" step="10" data-i18n-aria="cutPosAria" aria-label="Section position">
+   <button id="cutFace" data-i18n="cutFace">Face section</button><button id="cutClear" data-i18n="cutClear">Clear section</button>
+   <label><span data-i18n="cutName">Section name</span><input id="cutName" type="text" maxlength="40" data-i18n-ph="cutNamePh"></label>
+   <button id="cutSave" data-i18n="cutSave">Save section</button>
+   <select id="savedCuts" data-i18n-aria="savedAria" aria-label="Saved sections"><option value="" data-i18n="savedPick">Select a saved section</option></select><button id="cutDelete" data-i18n="del">Delete</button>
+   <p class="note" id="cutInfo"></p>
+  </div>
+  <div class="section">
+   <h2 data-i18n="dispHead">Display</h2>
+   <div class="display-options">
+    <label><input type="checkbox" id="opt-edges" checked> <span data-i18n="o_edges">Element edges</span></label>
+    <label><input type="checkbox" id="opt-shadow"> <span data-i18n="o_shadow">Shadows</span></label>
+    <label><input type="checkbox" id="opt-labels" checked> <span data-i18n="o_labels">Building names</span></label>
+    <label><input type="checkbox" id="opt-under"> <span data-i18n="o_under">Translucent ground (see below grade)</span></label>
+   </div>
+   <p class="note" id="stats"></p>
+  </div>
+  <div class="section"><h2 data-i18n="scopeHead">Scope and datum</h2><p class="note" data-i18n="scope1"></p><p class="note" data-i18n="scope2"></p></div>
+  <div class="section detail" id="picked" aria-live="polite"><p class="note" data-i18n="pickedNone"></p></div>
+ </aside>
+</main>
+<div id="barContextMenu" hidden role="menu" data-i18n-aria="menuAria" aria-label="Element actions"><strong id="contextMark"></strong><button id="hideBarGroup" role="menuitem" data-i18n="hideEl">Hide element</button><label><span data-i18n="changeColor">Change color</span><input id="barColor" type="color" data-i18n-aria="colorAria" aria-label="Element color"></label><button id="resetBarColor" role="menuitem" data-i18n="resetColor">Restore default color</button></div>
+<script src="data/site.js"></script>
+<script src="data/buildings.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
