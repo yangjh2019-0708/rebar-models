@@ -3,9 +3,10 @@
 window.rebarTreeOptions = {
  partOf: mark => {
   const m = /^(\d+)[A-Z]/.exec(mark);
-  if (!m) return '';
-  const option = document.querySelector('#variant option[value="' + Number(m[1]) + '"]');
-  return (option?.textContent || 'Beam ' + m[1].padStart(2, '0')).trim();
+  const id = m ? Number(m[1]) : /^PC/.test(mark) ? 26 : /^ST/.test(mark) ? 27 : null;
+  if (id === null) return '';
+  const option = document.querySelector('#variant option[value="' + id + '"]');
+  return (option?.textContent || 'Beam ' + String(id).padStart(2, '0')).trim();
  },
  partsOpen: false,
  partSelect: true,
