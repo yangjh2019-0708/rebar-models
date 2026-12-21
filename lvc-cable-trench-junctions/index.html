@@ -869,6 +869,46 @@ function seriesMembers(group){
  }
  return list;
 }
+// Shape card display only: stretch short legs and hooks so they read at card size.
+// Labels keep the real BBS values; the 3D model and the schedule are unchanged.
+function cardStretch(xy,points,W,H,dims){
+ const n=xy.length;if(n<2)return xy;
+ // Labels follow the BBS order; turn the drawing round when the model runs the other way.
+ if(dims&&dims.length===n-1&&points&&points.length===n){
+  const m=points.slice(1).map((p,i)=>Math.hypot(...p.map((v,k)=>v-points[i][k])));
+  const err=d=>d.reduce((t,x,i)=>t+Math.abs(Math.log(Math.max(1,m[i])/Math.max(1,+x||1))),0);
+  if(err([...dims].reverse())<err(dims)*.7-.05){xy.reverse();points=[...points].reverse();}
+ }
+ if(n<3)return xy;
+ const pts=points&&points.length===n?points:null;
+ const v3=i=>pts[i+1].map((v,k)=>v-pts[i][k]);
+ const mm=pts?xy.slice(1).map((_,i)=>Math.hypot(...v3(i))):null;
+ const turn=(i,j)=>{const a=v3(i),b=v3(j),la=Math.hypot(...a),lb=Math.hypot(...b);
+  return la&&lb?Math.acos(Math.max(-1,Math.min(1,(a[0]*b[0]+a[1]*b[1]+a[2]*b[2])/la/lb)))*180/Math.PI:0;};
+ // Pieces of a bend drawn as a polyline arc stay as they are.
+ const arc=i=>!!pts&&i>0&&i<n-2&&mm[i]<80&&turn(i-1,i)<60&&turn(i,i+1)<60;
+ const seg=xy.slice(1).map((q,i)=>[q[0]-xy[i][0],q[1]-xy[i][1]]);
+ // A leg pointing straight out of the card plane is drawn on a 45° oblique.
+ if(pts){const span=[0,1,2].map(k=>Math.max(...pts.map(p=>p[k]))-Math.min(...pts.map(p=>p[k]))),w=span.indexOf(Math.min(...span));
+  seg.forEach((d,i)=>{if(Math.hypot(d[0],d[1])<.01&&mm[i]>1){const g=Math.sign(v3(i)[w])||1;seg[i]=[.01*Math.SQRT1_2*g,-.01*Math.SQRT1_2*g];}});}
+ const len=seg.map(s=>Math.hypot(s[0],s[1]));
+ const box=a=>{const x=a.map(q=>q[0]),y=a.map(q=>q[1]);return [Math.min(...x),Math.max(...x),Math.min(...y),Math.max(...y)];};
+ const b0=box(xy),cx=(b0[0]+b0[1])/2,cy=(b0[2]+b0[3])/2;
+ const Wl=Math.max(W,b0[1]-b0[0]),Hl=Math.max(H,b0[3]-b0[2]);
+ const want=22;
+ if(!len.some((l,i)=>l>.005&&l<want&&!arc(i)))return xy;
+ let out=xy,s=1,m=want;
+ for(let k=0;k<4;k++){
+  out=[[0,0]];
+  seg.forEach((d,i)=>{const l=len[i],f=l>.005&&l<m&&!arc(i)?m/l:1,p=out[i];out.push([p[0]+d[0]*f,p[1]+d[1]*f]);});
+  const b=box(out);s=Math.min(1,Wl/Math.max(1e-6,b[1]-b[0]),Hl/Math.max(1e-6,b[3]-b[2]));
+  if(m*s>=want-2||m>=40)break;
+  m=Math.min(40,want/s);
+ }
+ const b=box(out),ox=(b[0]+b[1])/2,oy=(b[2]+b[3])/2;
+ out.forEach((q,i)=>{xy[i]=[cx+(q[0]-ox)*s,cy+(q[1]-oy)*s];});
+ return xy;
+}
 function drawSelectionShape(badge,bar,seriesGroup){
  const lengths=dimensions(bar);
  const record=specs[bar.mark].record;
@@ -882,6 +922,7 @@ function drawSelectionShape(badge,bar,seriesGroup){
  const scale=Math.min(146/Math.max(1,spans[u]),80/Math.max(1,spans[v]));
  const mid=axis=>limits(axis).reduce((a,b)=>a+b)/2;
  const xy=points.map(p=>[(p[u]-mid(u))*scale,-(p[v]-mid(v))*scale]);
+ cardStretch(xy,points,146,80,outside);
  const make=(tag,attrs)=>{const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,val] of Object.entries(attrs))el.setAttribute(k,val);return el;};
  const svg=make('svg',{role:'img','aria-label':english?'Bar shape and BBS outside dimensions in millimetres':'钢筋形状及 BBS 外包尺寸，单位毫米'});
  // Measure with the same font even when the mobile popup is collapsed.
