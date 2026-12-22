@@ -1,0 +1,42 @@
+body[data-scope]{grid-template-rows:auto 40px minmax(0,1fr)}
+#scopeMenu{display:flex;align-items:stretch;gap:4px;background:var(--chrome);padding:3px 10px;border-bottom:1px solid var(--line)}
+#scopeMenu button{min-width:0;line-height:1.1}
+#scopeMenu [aria-selected=true],#buildingPanel [aria-pressed=true]{color:var(--summary);border-color:var(--summary);box-shadow:inset 0 -2px var(--summary)}
+body[data-scope=building]>main,body:not([data-scope=building]) #buildingPanel{display:none!important}
+#buildingPanel{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 300px;min-height:0;color:var(--text);background:var(--panel)}
+.dgStage{min-width:0;min-height:0;display:grid;grid-template-rows:36px minmax(0,1fr)}
+.dgToolbar{display:flex;align-items:center;gap:4px;padding:2px 6px;background:var(--chrome);overflow-x:auto}
+.dgToolbar>*{flex:none}.dgToolbar input{width:66px}.dgToolbar button{white-space:nowrap}
+.dgViewport{position:relative;min-height:0;overflow:hidden}.dgViewport canvas{display:block;width:100%;height:100%;touch-action:none}
+.dgLabels{position:absolute;inset:0;pointer-events:none}.dgLabels span{position:absolute;white-space:nowrap;font:11px/1.3 system-ui;background:var(--panel);color:var(--text);border-radius:3px;padding:1px 3px}
+.dgLabels .level{color:#704700;background:#ffdea4}.dgLabels .dim{opacity:.55}.dgLabels .axis{border-radius:50%;border:1px solid;text-align:center;min-width:17px}
+.dgLegend,.dgCard{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:6px 9px}
+.dgLegend{left:8px;bottom:8px;display:flex;gap:10px;font-size:12px;pointer-events:none}.dgLegend i{display:inline-block;width:9px;height:9px;margin-right:4px}
+.dgCard{box-sizing:border-box;right:8px;top:8px;width:284px;max-width:calc(100% - 16px);max-height:calc(100% - 16px);overflow:auto;overflow-wrap:anywhere}.dgClose{float:right}
+.dgSide{overflow:auto;padding:8px 12px;background:var(--panel);border-left:1px solid var(--line);font-size:13px}.dgSide h3{border-top:1px solid var(--line);margin:12px 0 6px;padding-top:7px}.dgSide h3:first-of-type{margin-top:0;border:0}
+.dgSide progress,.dgSide input[type=range]{width:100%}.dgSide table{width:100%;font-size:11px;border-collapse:collapse}.dgSide td,.dgSide th{padding:3px;text-align:left;border-bottom:1px solid var(--line)}.dgSide summary,.dgSide label{cursor:pointer}.dgSide button{margin:2px;font-size:12px}.dgRow{display:flex;align-items:center}.dgRow button:first-of-type{flex:1;text-align:left}.dgDrawer{display:none}
+@media(max-width:1000px){#scopeMenu{padding:2px;gap:2px}#scopeMenu button{font-size:12px}#buildingPanel{grid-template-columns:minmax(0,1fr)}.dgStage{grid-template-rows:auto minmax(0,1fr)}.dgToolbar{flex-wrap:wrap}.dgDrawer{display:inline-block}.dgSide{display:none;position:absolute;right:0;inset-block:0;width:min(300px,88%);z-index:4}.dgSide.open{display:block}}
+@media(min-width:1051px){body[data-scope] header[data-viewer-chrome]{min-height:99px;padding-block:0}body[data-scope] header :is(#summary,.chrome-metadata,.model-resources){margin-block:0}}
+
+/* R05 */
+body[data-scope=building] .chrome-heading>:not(#dgHeading):not(.model-resources),body:not([data-scope=building]) #dgHeading,body[data-scope=building] #variant,body[data-scope=building] .model-resources a:not([data-document="3"]){display:none!important}
+#dgHeading h1{margin:0}#dgHeading h1 span{font-size:.55em;font-weight:400}#dgHeading strong{display:block;color:var(--summary);font-size:14px}#dgHeading p{margin:2px 0;font-size:12px;opacity:.85}
+#scopeMenu button{font-weight:600}
+.dgLabels .name{padding:1px 5px 1px 4px;box-shadow:0 0 0 1px #0002}
+.dgSep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.dgLegend{flex-wrap:wrap;max-width:calc(100% - 40px)}
+.dgBar{display:flex;height:12px;border-radius:4px;overflow:hidden;margin:4px 0 6px}
+.dgSide .dgTotal{font-size:12px;margin-bottom:4px}.dgSide .dgTotal td:not(:first-child),.dgSide .dgTotal th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.dgSide .dgGroups{margin-top:8px}.dgSide .dgGroups td:nth-child(n+2):nth-child(-n+4),.dgSide .dgGroups th:nth-child(n+2):nth-child(-n+4){text-align:right;font-variant-numeric:tabular-nums}
+.dgSide .dgGroups tr:not(:first-child){cursor:pointer}.dgSide .dgGroups tr:not(:first-child):hover{background:var(--chrome)}
+.dgSide .dgGroups td:last-child,.dgSide .dgGroups th:last-child{white-space:nowrap;padding-left:8px}.dgSide .dgGroups i,.dgState i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+.dgNote{margin:6px 0;font-size:12px;line-height:1.5}
+.dgCard>*{margin-bottom:3px}
+.dgCard.left{right:auto;left:8px}
+@media(min-width:1001px){#buildingPanel{grid-template-columns:minmax(0,1fr) 324px}}
+.dgSide .dgGroups th{white-space:nowrap}
+body[data-scope=building] .chrome-header-controls{display:flex;align-items:center;gap:8px;justify-self:end}body[data-scope=building] .chrome-header-controls>*{white-space:nowrap;width:auto}
+@media(max-width:1000px){.dgToolbar button,.dgToolbar select{padding:4px 7px;font-size:13px;min-height:36px}.dgToolbar input{width:66px;padding:4px}.dgSide.open{box-shadow:-6px 0 20px #0005}}
+@media(max-width:700px){#dgHeading p,body[data-scope=building] .model-resources,body[data-scope=building] #languageLabel{display:none!important}#dgHeading h1{font-size:17px}#dgHeading strong{font-size:12px}.dgSep{display:none}.dgLabels span{font-size:10px}}
+@media(max-width:700px){body[data-scope=building] .chrome-header-controls>:is(button,select){flex:none;padding:4px 8px!important;font-size:13px!important;width:auto!important;min-width:0!important;max-width:none!important}body[data-scope=building] .chrome-header-controls select{padding-right:24px!important}}
+@media(min-width:701px){body[data-scope=building] .chrome-header-controls>button{flex:none;width:auto!important;padding-left:12px!important;padding-right:12px!important}}
