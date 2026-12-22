@@ -1,5 +1,5 @@
 (()=>{'use strict';
-// 碰撞点按模型当前钢筋位置计算，不存旧结果
+// 碰撞点按模型当前钢筋位置计算，不存旧结果；马凳紧贴所托钢筋网属正常，不列
 const LIMIT=2,TOL=.05,EPS=.03;
 const en=()=>document.documentElement.lang==='en',T=(z,e)=>en()?e:z,$=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;};
 const bar=k=>k[0]+' #'+(k[1]+1),KEY='clash-live-'+location.pathname;
@@ -10,7 +10,7 @@ function compute(){const S=[];let id=0;
  for(const k in model.marks){const m=model.marks[k],r=m.record.diameter/2;m.pieces.forEach((p,i)=>{for(let s=1;s<p.points.length;s++){const a=p.points[s-1],b=p.points[s];S.push({k:[k,i],id,r,a,d:sub(b,a),lo:[0,1,2].map(j=>Math.min(a[j],b[j])-r-LIMIT),hi:[0,1,2].map(j=>Math.max(a[j],b[j])+r+LIMIT)});}id++;});}
  S.sort((a,b)=>a.lo[0]-b.lo[0]);const D=new Map();
  for(let i=0;i<S.length;i++)for(let j=i+1;j<S.length&&S[j].lo[0]<=S[i].hi[0];j++){let A=S[i],B=S[j];if(A.id===B.id||A.lo[1]>B.hi[1]||B.lo[1]>A.hi[1]||A.lo[2]>B.hi[2]||B.lo[2]>A.hi[2])continue;if(A.id>B.id)[A,B]=[B,A];
-  const[p,q]=closest(A.a,A.d,B.a,B.d),g=len(sub(p,q))-A.r-B.r;if(g>=LIMIT-EPS)continue;const key=A.id+'|'+B.id,o=D.get(key);if(!o||g<o.gap)D.set(key,{a:A.k,b:B.k,gap:g,at:mul(add(p,q,1),.5),pv:plane(sub(q,p),A.d,B.d)});}
+  const[p,q]=closest(A.a,A.d,B.a,B.d),g=len(sub(p,q))-A.r-B.r;if(g>=LIMIT-EPS||(g>-TOL&&/Q/.test(A.k[0]+B.k[0])))continue;const key=A.id+'|'+B.id,o=D.get(key);if(!o||g<o.gap)D.set(key,{a:A.k,b:B.k,gap:g,at:mul(add(p,q,1),.5),pv:plane(sub(q,p),A.d,B.d)});}
  const all=[...D.values()].map(c=>({...c,hit:c.gap<-TOL})).sort((x,y)=>x.gap-y.gap);let h=0,n=0;for(const c of all){c.id=c.hit?'C'+String(++h).padStart(3,'0'):'J'+String(++n).padStart(3,'0');c.key=bar(c.a)+'×'+bar(c.b)+'@'+c.at.map(x=>Math.round(x)).join();}return all;}
 const list0=compute(),hits0=list0.filter(c=>c.hit).length,near0=list0.length-hits0;
 let state={};try{state=JSON.parse(localStorage.getItem(KEY)||'{}');}catch{}
@@ -42,7 +42,7 @@ function render(){const v=vis(),keys=list0.map(c=>state[c.key]),ok=keys.filter(x
  card.replaceChildren();if(cur>=0){const c=list0[cur];card.append($('b','',c.id+'  '+bar(c.a)+' × '+bar(c.b)));
   const pair=$('div','clash-pair'),f=$('figure');f.append(section(),$('figcaption','',val(c)+' mm'));pair.append(f);card.append(pair);
   for(const[k,cl]of[[c.a,'ra'],[c.b,'rb']]){const p=$('p',cl);p.append($('i'),document.createTextNode(bar(k)+' · T'+model.marks[k[0]].record.diameter));card.append(p);}
-  if(c.a[0][1]==='Q'||c.b[0][1]==='Q')card.append($('p','',T('马凳托着钢筋网，本来就要靠着。','Chair carries the mat, so contact is expected.')));const r1=$('div','clash-row');btn(r1,T('上一个','Prev'),()=>step(-1));btn(r1,T('下一个','Next'),()=>step(1));btn(r1,T('✓ 没问题','✓ OK'),()=>mark('ok')).setAttribute('aria-pressed',state[c.key]==='ok');btn(r1,T('✗ 有问题','✗ Issue'),()=>mark('bad')).setAttribute('aria-pressed',state[c.key]==='bad');card.append(r1);
+  const r1=$('div','clash-row');btn(r1,T('上一个','Prev'),()=>step(-1));btn(r1,T('下一个','Next'),()=>step(1));btn(r1,T('✓ 没问题','✓ OK'),()=>mark('ok')).setAttribute('aria-pressed',state[c.key]==='ok');btn(r1,T('✗ 有问题','✗ Issue'),()=>mark('bad')).setAttribute('aria-pressed',state[c.key]==='bad');card.append(r1);
  }else card.append($('p','',v.length?T('点下面的编号，或点模型上的圆点。','Pick a number below or a dot on the model.'):filter==='hit'?T('当前没有碰撞点。','No clashes now.'):T('这一类没有。','None.')));
  list.replaceChildren();for(const i of v){const c=list0[i],s=state[c.key],b=btn(list,'',()=>focus(i));b.append($('b','',c.id),$('span','',c.a[0]+' × '+c.b[0]),$('em','',(s==='ok'?'✓ ':s==='bad'?'✗ ':'')+Math.abs(c.gap).toFixed(1)));if(i===cur)b.className='on';}
  foot.replaceChildren();btn(foot,show?T('隐藏圆点','Hide dots'):T('显示圆点','Show dots'),()=>{show=!show;render();schedule();});
