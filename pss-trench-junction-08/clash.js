@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const D=window.CLASH;if(!D)return;
 const en=()=>document.documentElement.lang==='en',T=(z,e)=>en()?e:z,$=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;};
-const id=i=>'C'+String(i+1).padStart(3,'0'),bar=k=>k[0]+' #'+(k[1]+1),KEY='clash-'+location.pathname;
+const id=i=>'C'+String(i+1).padStart(3,'0'),bar=k=>k[0]+' #'+(k[1]+1),KEY='clash-v03-'+location.pathname;
 let state={};try{state=JSON.parse(localStorage.getItem(KEY)||'{}');}catch{}
 let cur=-1,before=false,show=true,filter='big';
 const now={};for(const k in D.old){const[m,i]=k.split('#');now[k]=model.marks[m].pieces[i].points;}
@@ -31,7 +31,7 @@ function section(old){const c=D.list[cur],cv=$('canvas'),W=132,H=96,r=2,S=2.4;cv
  g.putImageData(im,0,0);return cv;}
 function render(){const v=vis(),n=D.list.length,ok=Object.values(state).filter(x=>x==='ok').length,bad=Object.values(state).filter(x=>x==='bad').length;
  open.textContent=T('碰撞点 ','Clashes ')+n;open.hidden=!box.hidden;title.textContent=T('碰撞点核对','Clash review');
- sum.textContent=T(`改前 ${n} 处，改后 0 处。已核对 ${ok}，有问题 ${bad}。`,`Before: ${n}. After: 0. Checked ${ok}, issues ${bad}.`);
+ sum.textContent=T(`改前 ${n} 处，改后 0 处，净距不小于 2 mm（马凳约 1 mm）。已核对 ${ok}，有问题 ${bad}。`,`Before: ${n}. After: 0, clear gap 2 mm or more (chairs about 1 mm). Checked ${ok}, issues ${bad}.`);
  tabs.replaceChildren();for(const[k,z,e]of[['big','超过 1 mm','> 1 mm'],['small','1 mm 以内','≤ 1 mm'],['todo','未核对','To check'],['bad','有问题','Issues'],['all','全部','All']]){const b=btn(tabs,T(z,e),()=>{filter=k;render();schedule();});b.setAttribute('aria-pressed',filter===k);}
  card.replaceChildren();if(cur>=0){const c=D.list[cur];card.append($('b','',id(cur)+'  '+bar(c.a)+' × '+bar(c.b)));
   const pair=$('div','clash-pair');for(const[o,z]of[[true,T('改前：重叠（黑） ','Before: overlap (black) ')+c.dep+' mm'],[false,T('改后：净距 ','After: gap ')+c.gap+' mm']]){const f=$('figure');f.append(section(o),$('figcaption','',z));pair.append(f);}card.append(pair);
