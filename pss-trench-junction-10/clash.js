@@ -18,6 +18,8 @@ let cur=-1,show=true,filter=hits0?'hit':'near';
 const scene=document.querySelector('.scene'),view=document.getElementById('view');
 const layer=$('canvas','clash-layer');view.after(layer);
 const open=$('button','clash-open');open.type='button';scene.append(open);
+const placeOpen=()=>{const bar=document.querySelector('[data-viewer-toolbar]');if(!bar)return;const s=scene.getBoundingClientRect(),b=[...bar.querySelectorAll("button,select,a"),...document.querySelectorAll(".view-instructions")].map(x=>x.getBoundingClientRect()).filter(r=>r.width&&r.top<s.top+s.height/2);const top=innerWidth<720||!b.length?64:Math.max(...b.map(r=>r.bottom))-s.top+8;open.style.left='12px';open.style.top=top+'px';{box.style.left=innerWidth<720?'':'12px';box.style.top=innerWidth<720?'':top+'px';}};
+const placeWatch=new ResizeObserver(placeOpen);placeWatch.observe(document.querySelector('[data-viewer-toolbar]')||scene);document.querySelectorAll('.view-instructions').forEach(x=>placeWatch.observe(x));addEventListener('load',()=>setTimeout(placeOpen,300));addEventListener('resize',placeOpen);document.addEventListener('change',()=>requestAnimationFrame(placeOpen));
 const box=$('section','clash-panel');box.setAttribute('aria-label','clash points');scene.append(box);
 const head=$('div','clash-head'),title=$('b'),close=$('button','','×');close.type='button';close.setAttribute('aria-label','close');head.append(title,close);
 const sum=$('p','clash-sum'),tabs=$('div','clash-row'),card=$('div','clash-card'),list=$('div','clash-list'),foot=$('div','clash-row');box.append(head,sum,tabs,card,list,foot);

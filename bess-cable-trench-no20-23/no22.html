@@ -189,6 +189,7 @@ aside .layer { grid-template-columns: minmax(0,1fr) auto; }
 <script data-navigation-state>var viewerNavigation;</script><link rel="stylesheet" href="chrome.css">
 <script src="qr.js" defer></script>
 <script src="presentation.js" defer></script>
+<script src="bbs-shape-22.js"></script>
 <link rel="stylesheet" href="mark-tree.css"><script src="data/no22-tree.js"></script><script src="mark-tree.js"></script></head>
 <body>
 <header data-viewer-chrome>
@@ -1072,7 +1073,7 @@ function drawSelectionShape(badge,bar,seriesGroup){
  const centerline=document.createElement('small');
  centerline.className='selection-centerline';
  centerline.textContent=(english?'Model centerline · ':'模型中心线 · ')+lengths.map(d=>mm.format(d)).join(' / ')+' mm · '+mm.format(lengths.reduce((a,b)=>a+b,0))+' mm';
- badge.append(svg,summary,layer);
+ badge.append(window.BBSShape?.draw(bar.mark,{members:seriesGroup?.members,english:document.documentElement.lang==='en',replace:svg})||svg,summary,layer);
  badge.append(centerline);
  if(seriesGroup)badge.append(seriesMembers(seriesGroup));
 }

@@ -177,6 +177,7 @@ aside .layer { grid-template-columns: minmax(0,1fr) auto; }
 <script data-navigation-state>var viewerNavigation;</script><link rel="stylesheet" href="chrome.css">
 <script src="qr.js" defer></script>
 <script src="presentation.js" defer></script>
+<script src="bbs-shape-data.js"></script>
 <link rel="stylesheet" href="mark-tree.css"><script src="data.js"></script><script src="mark-tree.js"></script><script src="beam-tree.js"></script></head>
 <body>
 <header data-viewer-chrome>
@@ -957,7 +958,7 @@ function drawSelectionShape(badge,bar,group){
  svg.setAttribute('viewBox',[left,top,width,height].join(' '));
  svg.setAttribute('width',width);svg.setAttribute('height',height);
  svg.removeAttribute('style');
- badge.append(svg,summary,center);
+ badge.append(window.BBSShape?.draw(bar.mark,{english:document.documentElement.lang==='en',replace:svg})||svg,summary,center);
 }
 function setOrbitTarget(group){
  if(selectedConcrete&&flags.concrete)group=[{points:[selectedConcrete.lo,selectedConcrete.hi]}];

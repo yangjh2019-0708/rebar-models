@@ -663,7 +663,7 @@ function appendBarPopup(badge, mark, title) {
  const centerline = document.createElement('small');
  centerline.className = 'selection-centerline';
  centerline.textContent = infoText('Model centreline · ', '模型中心线 · ') + fmt(drawing.centerline) + ' mm';
- panel.append(drawing.svg, bbs, centerline);
+ panel.append(window.BBSShape?.draw(mark.mark,{english:document.documentElement.lang==='en',replace:drawing.svg}) || drawing.svg, bbs, centerline);
  badge.append(panel);
 }
 

@@ -178,6 +178,7 @@ aside .layer { grid-template-columns: minmax(0,1fr) auto; }
 <script data-navigation-state>var viewerNavigation;</script><link rel="stylesheet" href="chrome.css">
 <script src="qr.js" defer></script>
 <script src="presentation.js" defer></script>
+<script src="bbs-shape-1.js"></script>
 <link rel="stylesheet" href="mark-tree.css"><script src="mark-tree-order.js"></script><script src="mark-tree.js"></script></head>
 <body>
 <header data-viewer-chrome>
@@ -915,7 +916,9 @@ function drawSelectionShape(badge,bar,group){
  svg.setAttribute('viewBox',[left,top,width,height].join(' '));
  svg.setAttribute('width',width);svg.setAttribute('height',height);
  svg.removeAttribute('style');
- badge.append(svg,summary);
+ const bbsShape=window.BBSShape?.draw(bar.mark,{english:document.documentElement.lang==='en',replace:svg});
+ if(bbsShape)summary.textContent=(document.documentElement.lang==='en'?'BBS outside · ':'BBS 外包 · ')+bbsShape.dataset.dims+' mm · '+summary.textContent;
+ badge.append(bbsShape||svg,summary);
 }
 function setOrbitTarget(group){
  const points=group.length?group.flatMap(b=>b.points):bars.flatMap(b=>b.points).concat(edges.flat());
