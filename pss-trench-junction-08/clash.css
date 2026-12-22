@@ -1,0 +1,13 @@
+.clash-layer{position:absolute;pointer-events:none;z-index:2}
+.clash-open{position:absolute;left:12px;top:64px;z-index:6}
+.clash-panel{position:absolute;left:12px;top:64px;bottom:64px;width:300px;z-index:6;display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;font-size:13px;line-height:1.45;box-sizing:border-box}
+.clash-panel[hidden],.clash-open[hidden]{display:none}
+.clash-panel p{margin:0}.clash-head{display:flex;justify-content:space-between;align-items:center;font-size:15px}
+.clash-panel button,.clash-open{font:inherit;color:var(--text);background:var(--control);border:1px solid var(--control-border);border-radius:6px;padding:4px 8px;min-height:30px;cursor:pointer}
+.clash-panel button[aria-pressed=true]{background:#1f5fa8;border-color:#1f5fa8;color:#fff}
+.clash-row{display:flex;flex-wrap:wrap;gap:6px}.clash-card{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0}
+.clash-pair{display:flex;gap:8px}.clash-pair figure{margin:0}.clash-panel .clash-pair canvas{position:static!important;inset:auto;border:1px solid var(--line);border-radius:4px;display:block}.clash-pair figcaption{font-size:12px;margin-top:2px}
+.clash-card i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:#1e64d2}.clash-card .ra i{background:#d72828}
+.clash-list{flex:1;min-height:60px;overflow:auto;display:flex;flex-direction:column;gap:3px}
+.clash-panel .clash-list button{display:grid;grid-template-columns:44px 1fr auto;gap:6px;text-align:left;flex:none}.clash-panel .clash-list button.on{outline:2px solid #1f5fa8;outline-offset:-2px}.clash-list em{font-style:normal;font-variant-numeric:tabular-nums}
+@media(max-width:719px){.clash-panel{left:0;right:0;width:auto;top:auto;bottom:0;height:56%;border-radius:10px 10px 0 0;overflow:auto}.clash-list{flex:none;max-height:none;overflow:visible}.clash-panel button{min-height:36px}}
