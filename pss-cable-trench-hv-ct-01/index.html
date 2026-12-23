@@ -293,8 +293,8 @@ for(const [i,part] of junctions.entries()){
  for(const [key,item] of Object.entries(part.marks)){
   for(const piece of item.pieces)piece.points=piece.points.map(translate);
   model.marks[key]=item;
-  model.meta.count+=item.record.count;
-  model.meta.length_m+=item.record.count*item.record.length/1000;
+  model.meta.count+=item.record.totalCount;
+  model.meta.length_m+=item.record.totalCount*item.record.length/1000;
   model.meta.tonnes+=item.weight;
  }
  for(const field of ['faces','plates'])model[field].push(...part[field].map(f=>f.map(translate)));
@@ -415,7 +415,7 @@ function auditRefresh(){
   label.textContent=mark;
   const status=document.createElement('div');
   status.className='note';
-  status.textContent=bbs.count+' 根 · 已取消';
+  status.textContent=bbs.totalCount+' 根 · 已取消';
   row.append(label,status);
   list.append(row);
  }
