@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>33kV西南侧消防管沟 FT-01 · v1.0</title>
+<title>33kV西南侧消防管沟 FT-01 · v2.0</title>
 <style>
 :root{color-scheme:dark;--bg:#0c1522;--panel:#142133;--line:#2b3b50;--muted:#acbed0;--text:#f2f7ff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
@@ -189,7 +189,7 @@ aside .layer { grid-template-columns: minmax(0,1fr) auto; }
 <link rel="stylesheet" href="mark-tree.css"><script src="mark-tree-order.js"></script><script src="mark-tree.js"></script></head>
 <body>
 <header data-viewer-chrome>
- <div class="chrome-heading"><h1>33kV西南侧消防管沟 FT-01 <span id="modelVersion">v1.0</span></h1><strong id="summary"></strong><p class="chrome-metadata"><span class="res-en">MPD0003-HDEC-SS0-CS-DET-0018 Rev.06 · FT-01 · mm · BBS 1205 · 05-Dec-2026</span><span class="res-zh">MPD0003-HDEC-SS0-CS-DET-0018 Rev.06 · FT-01 · mm · BBS 1205 · 05-Dec-2026</span></p>
+ <div class="chrome-heading"><h1>33kV西南侧消防管沟 FT-01 <span id="modelVersion">v2.0</span></h1><strong id="summary"></strong><p class="chrome-metadata"><span class="res-en">MPD0003-HDEC-SS0-CS-DET-0018 Rev.06 · FT-01 · mm · BBS 1205 · 05-Dec-2026</span><span class="res-zh">MPD0003-HDEC-SS0-CS-DET-0018 Rev.06 · FT-01 · mm · BBS 1205 · 05-Dec-2026</span></p>
   <nav class="model-resources" aria-label="PDF / Excel"><button type="button" class="resource-link"  data-document="0" disabled title="暂无"><span class="res-en">Shop drawing PDF</span><span class="res-zh">深化图 PDF</span></button><a class="resource-link" href="bbs.pdf" target="_blank" rel="noopener" data-document="1"><span class="res-en">BBS PDF</span><span class="res-zh">料表 PDF</span></a><a class="resource-link" href="bbs.xlsx" download data-document="2"><span class="res-en">Download Excel BBS</span><span class="res-zh">下载 Excel 料表</span></a><a class="resource-link" href="struct.pdf" target="_blank" data-document="3"><span class="res-en">Structural drawing PDF</span><span class="res-zh">结构图 PDF</span></a></nav>
  </div>
  <div class="chrome-header-controls">
@@ -202,7 +202,7 @@ aside .layer { grid-template-columns: minmax(0,1fr) auto; }
     <div class="model-viewport">
 <canvas id="view" tabindex="0" aria-label="混凝土模型。方向键旋转，加减键缩放，Home 当前视图复位。"></canvas>
   <div id="selectionCount" class="selection-count" role="group" hidden></div>
-  <div class="status"><b id="sceneLabel"></b><strong id="reviewBadge"> · FT-01 · v1.0</strong><span class="view-instructions">　左键拖动框选 · 中键拖动平移 · Shift + 中键在三维中旋转 · 滚轮以指针为中心缩放</span></div>
+  <div class="status"><b id="sceneLabel"></b><strong id="reviewBadge"> · FT-01 · v2.0</strong><span class="view-instructions">　左键拖动框选 · 中键拖动平移 · Shift + 中键在三维中旋转 · 滚轮以指针为中心缩放</span></div>
   <div class="toolbar" data-viewer-toolbar>
 <div class="view-controls" id="viewControls">
    <button data-view="iso" aria-pressed="true">轴测</button><button data-view="top">俯视</button>
@@ -1683,7 +1683,7 @@ selector.onchange=()=>{const url=new URL(location.href);url.searchParams.set('va
   attrs.set(el,state);
   for(const child of el.childNodes)update(child);
  }
- for(const [a,b] of [["33kV西南侧消防管沟 FT-01", "Fire Pipe Trench FT-01 (SW of 33kV Building)"], ["33kV西南侧消防管沟 FT-01 · v1.0", "Fire Pipe Trench FT-01 (SW of 33kV Building) · v1.0"], ["暂无", "Not available"], ["沟段", "Segment"], ["混凝土模型。方向键旋转，加减键缩放，Home 当前视图复位。", "Concrete model. Use arrows to orbit, plus or minus to zoom, and Home to reset."], ["按钢筋编号筛选", "Filter bar marks"], ["钢筋编号", "Bar mark"], ["恢复隐藏钢筋", "Restore hidden bars"], ["选择钢筋编号，或点击模型中的单根钢筋。", "Choose a bar mark or click a bar in the scene."], ["点击钢筋选择同编号整组。左键从左往右全包围框选，从右往左交叉框选。Ctrl 加选，Shift 减选，Esc 或空白处右键取消。", "Click a bar to select its mark. Drag left to right to enclose, or right to left to cross. Ctrl adds, Shift removes, and Esc clears."], ["FT-01 西南外角为原点。X 向东，Y 向北，沟顶 Z = 0，底板底 Z = −1400 mm。", "Origin at the outer southwest corner of FT-01. X east, Y north. Grade Z = 0; base underside Z = −1400 mm."], ["全长采用 N 型过路断面。两端集水坑待确认。", "Road-crossing section N throughout. End pits pending confirmation."], ["模型范围", "Model scope"], ["按料表 1205 复核。勾选可突出保护层异常。", "Checked against BBS 1205. Toggle to highlight cover findings."], ["俯视 · 北向上", "Plan · north up"], ["轴测 · X 东 / Y 北 / Z 标高", "Isometric · X east / Y north / Z elevation"], ["横剖 Y = 750", "Cross section"], ["纵剖", "Long section"], ["例如：消防沟纵剖", "E.g. longitudinal trench section"], ["钢筋组操作", "Bar mark actions"], ["隐藏该组钢筋", "Hide bar mark"], ["钢筋组颜色", "Bar mark color"], ["底板", "Base slab"], ["东侧墙", "East wall"], ["西侧墙", "West wall"], ["北端墙", "North end wall"], ["南端墙", "South end wall"], ["集水坑", "Collection pits"], ["预制盖板", "Precast covers"], ["找坡层", "Screed"]])exact.set(a,b);
+ for(const [a,b] of [["33kV西南侧消防管沟 FT-01", "Fire Pipe Trench FT-01 (SW of 33kV Building)"], ["33kV西南侧消防管沟 FT-01 · v2.0", "Fire Pipe Trench FT-01 (SW of 33kV Building) · v2.0"], ["暂无", "Not available"], ["沟段", "Segment"], ["混凝土模型。方向键旋转，加减键缩放，Home 当前视图复位。", "Concrete model. Use arrows to orbit, plus or minus to zoom, and Home to reset."], ["按钢筋编号筛选", "Filter bar marks"], ["钢筋编号", "Bar mark"], ["恢复隐藏钢筋", "Restore hidden bars"], ["选择钢筋编号，或点击模型中的单根钢筋。", "Choose a bar mark or click a bar in the scene."], ["点击钢筋选择同编号整组。左键从左往右全包围框选，从右往左交叉框选。Ctrl 加选，Shift 减选，Esc 或空白处右键取消。", "Click a bar to select its mark. Drag left to right to enclose, or right to left to cross. Ctrl adds, Shift removes, and Esc clears."], ["FT-01 西南外角为原点。X 向东，Y 向北，沟顶 Z = 0，底板底 Z = −1400 mm。", "Origin at the outer southwest corner of FT-01. X east, Y north. Grade Z = 0; base underside Z = −1400 mm."], ["全长采用 N 型过路断面。两端集水坑待确认。", "Road-crossing section N throughout. End pits pending confirmation."], ["模型范围", "Model scope"], ["按料表 1205 复核。勾选可突出保护层异常。", "Checked against BBS 1205. Toggle to highlight cover findings."], ["俯视 · 北向上", "Plan · north up"], ["轴测 · X 东 / Y 北 / Z 标高", "Isometric · X east / Y north / Z elevation"], ["横剖 Y = 750", "Cross section"], ["纵剖", "Long section"], ["例如：消防沟纵剖", "E.g. longitudinal trench section"], ["钢筋组操作", "Bar mark actions"], ["隐藏该组钢筋", "Hide bar mark"], ["钢筋组颜色", "Bar mark color"], ["底板", "Base slab"], ["东侧墙", "East wall"], ["西侧墙", "West wall"], ["北端墙", "North end wall"], ["南端墙", "South end wall"], ["集水坑", "Collection pits"], ["预制盖板", "Precast covers"], ["找坡层", "Screed"]])exact.set(a,b);
  for(const [a,b] of [["底板与侧墙", "Base & side walls"], ["端墙", "End walls"], ["显示保护层异常", "Highlight cover findings"], ["模型范围", "Cover & clearance"], ["按料表 1205 复核。勾选可突出保护层异常。", "Checked against BBS 1205. Toggle to highlight cover findings."], ["混凝土模型。方向键旋转，加减键缩放，Home 当前视图复位。", "Rebar model. Use arrows to orbit, plus or minus to zoom, and Home to reset."]])exact.set(a,b);
  const select=document.getElementById('language');
  const apply=()=>{document.documentElement.lang=language==='en'?'en':'zh-CN';select.value=language;update(document.documentElement);};
