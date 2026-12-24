@@ -95,3 +95,18 @@ header #variant{text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
  header #themeToggle{grid-area:1/3}
  header #saveImage{grid-area:1/4}
 }
+/* 区域菜单（全场 / 储能 / 升压站）：排在选单体的下拉框前面 */
+header #siteArea{box-sizing:border-box;width:100%;min-width:0;max-width:100%;height:35px;margin:0;padding:6px 4px;font:650 14px/21px "Microsoft YaHei","PingFang SC",system-ui,sans-serif;color:var(--text);background:var(--control);border:1px solid var(--control-border);border-radius:6px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+header #siteArea[hidden]{display:none}
+@media(min-width:1280px){header .chrome-header-controls.has-area{grid-template-columns:76px 90px 172px 190px 74px 103px}}
+@media(max-width:1279px){
+ header .chrome-header-controls.has-area{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+ header .has-area #languageLabel{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ header .has-area #siteArea{grid-area:1/1/2/4}
+ header .has-area #variant{grid-area:1/4/2/7}
+ header .has-area #language{grid-area:2/1/3/3}
+ header .has-area #themeToggle{grid-area:2/3/3/5}
+ header .has-area #saveImage{grid-area:2/5/3/7}
+}
+@media(min-width:701px) and (max-width:1279px){header .chrome-header-controls.has-area{width:370px}}
+@media(max-width:700px){header .has-area #siteArea{height:40px;font-size:12px;padding-inline:4px}}

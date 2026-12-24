@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
-<title>Masdar BESS · Overall Site 3D Model</title>
+<title>Masdar BESS · Site Layout 3D Model</title>
 <script>(function(){var r=document.documentElement,q=new URLSearchParams(location.search),s;try{s=localStorage.getItem('rebar-viewer-theme')}catch(e){}r.dataset.theme=q.get('theme')==='light'||(!q.has('theme')&&s==='light')?'light':'dark';if(q.get('lang')==='zh')r.lang='zh-CN';})();</script>
 <!-- reference viewer chrome: inline styles shared by the rebar model library -->
 <style>
@@ -185,11 +185,11 @@ aside .layer { grid-template-columns: minmax(0,1fr) auto; }
 </head>
 <body>
 <header data-viewer-chrome>
- <div class="chrome-heading"><h1><span data-i18n="title">BESS Overall Site Model</span> <span id="modelVersion">V01</span></h1><strong id="summary"></strong><p class="chrome-metadata"><span class="res-en">GAD-0001 Rev06 · GAD-0003 · GAD-0006 Rev04 · GAD-0007 Rev04 · mm · UTM 40N · ±0.000 = +29.50 m · 24-Dec-2026</span><span class="res-zh">GAD-0001 Rev06 · GAD-0003 · GAD-0006 Rev04 · GAD-0007 Rev04 · 单位 mm · UTM 40N · ±0.000 = +29.50 m · 24-Dec-2026</span></p>
+ <div class="chrome-heading"><h1><span data-i18n="title">BESS Site Layout 3D Model</span> <span id="modelVersion">V01</span></h1><strong id="summary"></strong><p class="chrome-metadata"><span class="res-en">GAD-0001 Rev06 · GAD-0003 · GAD-0006 Rev04 · GAD-0007 Rev04 · mm · UTM 40N · ±0.000 = +29.50 m · 24-Dec-2026</span><span class="res-zh">GAD-0001 Rev06 · GAD-0003 · GAD-0006 Rev04 · GAD-0007 Rev04 · 单位 mm · UTM 40N · ±0.000 = +29.50 m · 24-Dec-2026</span></p>
  </div>
  <div class="chrome-header-controls">
   <label for="language" id="languageLabel" data-i18n="language">Language</label>
-  <select autocomplete="off" id="language" data-i18n-aria="languageAria" aria-label="Interface language / 界面语言"><option value="zh">中文</option><option value="en" selected>English</option></select><select id="variant" data-i18n-aria="variantAria" aria-label="Building"><option value="">Whole site</option></select><button type="button" id="themeToggle" aria-pressed="false">Light</button><button type="button" id="saveImage" data-i18n="saveImage">Save image</button>
+  <select autocomplete="off" id="language" data-i18n-aria="languageAria" aria-label="Interface language / 界面语言"><option value="zh">中文</option><option value="en" selected>English</option></select><select autocomplete="off" id="siteArea" data-area="bess" data-i18n-aria="areaAria" aria-label="Area"></select><select id="variant" data-i18n-aria="variantAria" aria-label="Building"><option value="">Whole site</option></select><button type="button" id="themeToggle" aria-pressed="false">Light</button><button type="button" id="saveImage" data-i18n="saveImage">Save image</button>
  </div>
 </header>
 <main>
