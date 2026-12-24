@@ -185,7 +185,7 @@ aside .layer { grid-template-columns: minmax(0,1fr) auto; }
 </head>
 <body>
 <header data-viewer-chrome>
- <div class="chrome-heading"><h1><span data-i18n="title">Overall Site Layout 3D Model</span> <span id="modelVersion">V01</span></h1><strong id="summary"></strong><p class="chrome-metadata"><span class="res-en">BESS GAD-0001 Rev06 · Substation GAD-0001 Rev04 · mm · UTM 40N · ±0.000 = +29.50 m · 24-Dec-2026</span><span class="res-zh">储能 GAD-0001 Rev06 · 升压站 GAD-0001 Rev04 · 单位 mm · UTM 40N · ±0.000 = +29.50 m · 24-Dec-2026</span></p>
+ <div class="chrome-heading"><h1><span data-i18n="title">Overall Site Layout 3D Model</span> <span id="modelVersion">V02</span></h1><strong id="summary"></strong><p class="chrome-metadata"><span class="res-en">BESS GAD-0001 Rev06 · Substation GAD-0001 Rev04 · mm · UTM 40N · ±0.000 = +29.50 m · 24-Dec-2026</span><span class="res-zh">储能 GAD-0001 Rev06 · 升压站 GAD-0001 Rev04 · 单位 mm · UTM 40N · ±0.000 = +29.50 m · 24-Dec-2026</span></p>
  </div>
  <div class="chrome-header-controls">
   <label for="language" id="languageLabel" data-i18n="language">Language</label>
@@ -272,7 +272,7 @@ aside .layer { grid-template-columns: minmax(0,1fr) auto; }
   <div class="section detail" id="picked" aria-live="polite"><p class="note" data-i18n="pickedNone"></p></div>
  </aside>
 </main>
-<div id="barContextMenu" hidden role="menu" data-i18n-aria="menuAria" aria-label="Element actions"><strong id="contextMark"></strong><button id="hideBarGroup" role="menuitem" data-i18n="hideEl">Hide element</button><label><span data-i18n="changeColor">Change color</span><input id="barColor" type="color" data-i18n-aria="colorAria" aria-label="Element color"></label><button id="resetBarColor" role="menuitem" data-i18n="resetColor">Restore default color</button></div>
+<div id="barContextMenu" hidden role="menu" data-i18n-aria="menuAria" aria-label="Element actions"><strong id="contextMark"></strong><button id="soloRec" role="menuitem" hidden></button><button id="hideBarGroup" role="menuitem" data-i18n="hideEl">Hide element</button><label><span data-i18n="changeColor">Change color</span><input id="barColor" type="color" data-i18n-aria="colorAria" aria-label="Element color"></label><button id="resetBarColor" role="menuitem" data-i18n="resetColor">Restore default color</button></div>
 <script>/* 网络不稳、文件没下全时：自动重开最多 2 次，仍不行就写明原因，不留空白页 */
 window.__miss=function(){if(window.__again)return;window.__again=1;var n=9;try{n=+(sessionStorage.getItem('bess-retry')||0);sessionStorage.setItem('bess-retry',n+1)}catch(e){}if(n<2){setTimeout(function(){location.reload()},700*(n+1));return}window.__loadFail()};
 window.__loadFail=function(){try{sessionStorage.removeItem('bess-retry')}catch(e){}var d=document.createElement('div');d.id='loadFail';d.setAttribute('role','alert');d.style.cssText='position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:99;max-width:min(420px,86vw);padding:18px 20px;border:1px solid #b45309;border-radius:8px;background:#fff7ed;color:#451a03;font:15px/1.6 system-ui,sans-serif';d.innerHTML='模型没有加载完整。请检查网络后刷新；仍不行请换新版 Chrome 或 Edge。<br>The model did not finish loading. Check the connection and refresh, or try an up-to-date Chrome or Edge.<br><button style="margin-top:10px;padding:6px 16px;font:inherit" onclick="location.reload()">刷新 / Refresh</button>';document.body.appendChild(d)};</script>

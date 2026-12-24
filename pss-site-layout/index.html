@@ -185,7 +185,7 @@ aside .layer { grid-template-columns: minmax(0,1fr) auto; }
 </head>
 <body>
 <header data-viewer-chrome>
- <div class="chrome-heading"><h1><span data-i18n="title">Masdar 400kV Substation · Site Layout 3D Model</span> <span id="modelVersion">V03</span></h1><strong id="summary"></strong><p class="chrome-metadata"><span class="res-en">GAD-0001 Rev04 · DET-0018 Rev.06 · DET-0026 Rev.02 · mm · UTM 40N · ±0.000 = +29.50 m (road top) · 21-Dec-2026</span><span class="res-zh">GAD-0001 Rev04 · DET-0018 Rev.06 · DET-0026 Rev.02 · mm · UTM 40N · ±0.000 = 道路顶 +29.50 m · 21-Dec-2026</span></p>
+ <div class="chrome-heading"><h1><span data-i18n="title">Masdar 400kV Substation · Site Layout 3D Model</span> <span id="modelVersion">V04</span></h1><strong id="summary"></strong><p class="chrome-metadata"><span class="res-en">GAD-0001 Rev04 · DET-0018 Rev.06 · DET-0026 Rev.02 · mm · UTM 40N · ±0.000 = +29.50 m (road top) · 24-Dec-2026</span><span class="res-zh">GAD-0001 Rev04 · DET-0018 Rev.06 · DET-0026 Rev.02 · mm · UTM 40N · ±0.000 = 道路顶 +29.50 m · 24-Dec-2026</span></p>
  </div>
  <div class="chrome-header-controls">
   <label for="language" id="languageLabel" data-i18n="language">Language</label>
@@ -231,7 +231,7 @@ aside .layer { grid-template-columns: minmax(0,1fr) auto; }
  <aside id="reviewSidebar" data-viewer-sidebar data-i18n-aria="sidebarAria" aria-label="Layers">
   <button id="closeLayers" class="drawer-close" type="button" data-i18n="collapse">Collapse</button>
   <h2 data-i18n="layersHead">Layers &amp; buildings</h2>
-  <div class="tree-sticky"><div class="nav-search"><input id="markSearch" type="search" data-i18n-ph="search" data-i18n-aria="search" placeholder="Search" aria-label="Search"><button type="button" class="nav-search-clear" id="searchClear" data-i18n="clear">Clear</button></div></div>
+  <div class="tree-sticky"><div class="nav-search"><input id="markSearch" type="search" data-i18n-ph="search" data-i18n-aria="search" placeholder="Search" aria-label="Search"><button type="button" class="nav-search-clear" id="searchClear" data-i18n="clear">Clear</button></div><p class="tree-none" id="treeNone" role="status" data-i18n="noMatchAll" hidden></p></div>
   <label class="concrete-toggle" style="display:block;padding:12px 0;margin-bottom:10px;border-bottom:1px solid #425363"><input type="checkbox" id="toggle-concrete" checked> <span data-i18n="concrete">Concrete outline</span></label><div class="layer-actions"><button type="button" id="layersAll" data-i18n="selectAll">Select all</button><button type="button" id="layersNone" data-i18n="selectNone">Select none</button><button class="tree-layer-action" type="button" id="layersInvert" data-i18n="invert">Invert</button></div>
   <div class="tree-types" id="layerTypes"></div>
   <div class="mark-tree" id="markTree"></div>
@@ -272,7 +272,7 @@ aside .layer { grid-template-columns: minmax(0,1fr) auto; }
   <div class="section detail" id="picked" aria-live="polite"><p class="note" data-i18n="pickedNone"></p></div>
  </aside>
 </main>
-<div id="barContextMenu" hidden role="menu" data-i18n-aria="menuAria" aria-label="Element actions"><strong id="contextMark"></strong><button id="hideBarGroup" role="menuitem" data-i18n="hideEl">Hide element</button><label><span data-i18n="changeColor">Change color</span><input id="barColor" type="color" data-i18n-aria="colorAria" aria-label="Element color"></label><button id="resetBarColor" role="menuitem" data-i18n="resetColor">Restore default color</button></div>
+<div id="barContextMenu" hidden role="menu" data-i18n-aria="menuAria" aria-label="Element actions"><strong id="contextMark"></strong><button id="soloRec" role="menuitem" hidden></button><button id="hideBarGroup" role="menuitem" data-i18n="hideEl">Hide element</button><label><span data-i18n="changeColor">Change color</span><input id="barColor" type="color" data-i18n-aria="colorAria" aria-label="Element color"></label><button id="resetBarColor" role="menuitem" data-i18n="resetColor">Restore default color</button></div>
 <script src="data/site.js"></script>
 <script src="data/buildings.js"></script>
 <script src="app.js"></script>

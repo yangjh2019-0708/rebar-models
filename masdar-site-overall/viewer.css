@@ -2,8 +2,9 @@
 .scene{isolation:isolate}
 #overlay{pointer-events:none;cursor:default}
 .labels{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden} /* own stacking context: label z-index never rises above the toolbar */
-.blabel{box-sizing:border-box;height:23px;text-align:center;pointer-events:none;padding:2px 7px;border-radius:5px;background:#101c2bd9;color:#f2f7ff;border:1px solid #3b4f68;font:600 12px/1.4 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;white-space:nowrap;-webkit-user-select:none;user-select:none}
+.blabel{position:absolute;left:0;top:0;box-sizing:border-box;height:23px;text-align:center;pointer-events:none;padding:2px 7px;border-radius:5px;background:#101c2bd9;color:#f2f7ff;border:1px solid #3b4f68;font:600 12px/1.4 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;white-space:nowrap;-webkit-user-select:none;user-select:none}
 .blabel.is-selected{border-color:#81d7fa;background:#254056}
+@media(max-width:767px){.blabel{height:20px;padding:1px 5px;font-size:11px}} /* 尺寸和 main.js 里的 labelH、labelFont 对应 */
 :root[data-theme=light] .blabel{background:#ffffffe6;color:#12243a;border-color:#8199ae}
 :root[data-theme=light] .blabel.is-selected{background:#dcebf5;border-color:#175582}
 #view:focus-visible{outline:2px solid #81d7fa;outline-offset:-2px}
@@ -53,6 +54,12 @@ html[data-theme=light] .mark-tree .tree-leaf.is-selected .tree-leaf-name{color:#
 .selection-count .selection-shape small{display:block}
 .selection-count .selection-shape small + small{margin-top:1px}
 #selectionCount .selection-summary{font-size:inherit}
+.selection-alone{display:block;box-sizing:border-box;width:100%;min-height:32px;margin:7px 0 1px;padding:5px 9px;font-size:12px;font-weight:650;pointer-events:auto}
+@media(max-width:1050px),(any-pointer:coarse){.selection-alone{min-height:40px;margin:0 0 6px}}
+/* 显示整场时列表只能按整个单体选：构件前的勾选框收起来 */
+.mark-tree.is-whole .tree-leaf{grid-template-columns:minmax(0,1fr);padding-inline-start:8px}
+.mark-tree.is-whole .nav-check-target{display:none}
+.mark-tree.is-whole .tree-leaf.is-selected .tree-leaf-name{color:inherit}
 /* Context menu colours follow the theme. */
 :root[data-theme=light] #barContextMenu{border-color:#8199ae;box-shadow:0 6px 24px #0003}
 @media(max-width:1050px),(any-pointer:coarse){
@@ -71,7 +78,7 @@ html[data-theme=light] .mark-tree .tree-leaf.is-selected .tree-leaf-name{color:#
 /* 说明文字、比例尺压在深色道路或浅色地面上时也看得清 */
 .scene .chrome-legend,.scene .status,#scaleLabel{text-shadow:0 0 3px #0b1421,0 0 3px #0b1421,0 0 5px #0b1421}
 :root[data-theme=light] .scene .chrome-legend,:root[data-theme=light] .scene .status,:root[data-theme=light] #scaleLabel{text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff}
-/* 储能的单体名字长，范围下拉框放宽 */
+/* 单体名字长，范围下拉框放宽 */
 @media(min-width:1000px){header .chrome-header-controls{grid-template-columns:76px 90px 176px 74px 103px}}
 @media(min-width:701px) and (max-width:999px){header .chrome-header-controls{grid-template-columns:76px 90px 128px 74px 103px}}
 /* 701～1050 宽时“视图”面板是可换行的一排：复位按钮保持正常宽度，⌖ 靠右不压字 */
