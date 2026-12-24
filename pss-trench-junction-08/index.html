@@ -189,7 +189,7 @@ aside .layer { grid-template-columns: minmax(0,1fr) auto; }
 <link rel="stylesheet" href="mark-tree.css"><script src="mark-tree-order.js"></script><script src="mark-tree.js"></script><link rel="stylesheet" href="clash.css"></head>
 <body>
 <header data-viewer-chrome>
- <div class="chrome-heading"><h1>主变南侧电缆沟-三通接头 J08 · BBS Rev.1 <span id="modelVersion">V05</span></h1><strong id="summary"></strong><p class="chrome-metadata"><span class="res-en">MPD0003-HDEC-SS0-CS-DET-0018 Rev.06 · J08 · mm · BBS Rev.1 · 22-Dec-2026</span><span class="res-zh">MPD0003-HDEC-SS0-CS-DET-0018 Rev.06 · J08 · mm · 料表 Rev.1 · 22-Dec-2026</span></p>
+ <div class="chrome-heading"><h1>主变南侧电缆沟-三通接头 J08 · BBS Rev.1 <span id="modelVersion">V06</span></h1><strong id="summary"></strong><p class="chrome-metadata"><span class="res-en">MPD0003-HDEC-SS0-CS-DET-0018 Rev.06 · J08 · mm · BBS Rev.1 · 22-Dec-2026</span><span class="res-zh">MPD0003-HDEC-SS0-CS-DET-0018 Rev.06 · J08 · mm · 料表 Rev.1 · 22-Dec-2026</span></p>
   <nav class="model-resources" aria-label="PDF / Excel"><a class="resource-link" href="shop.pdf" target="_blank" rel="noopener" data-document="0"><span class="res-en">Shop drawing PDF</span><span class="res-zh">深化图 PDF</span></a><a class="resource-link" href="bbs.pdf" target="_blank" rel="noopener" data-document="1"><span class="res-en">BBS PDF</span><span class="res-zh">料表 PDF</span></a><a class="resource-link" href="bbs.xlsx" download data-document="2"><span class="res-en">Download Excel BBS</span><span class="res-zh">下载 Excel 料表</span></a><a class="resource-link" href="struct.pdf" target="_blank" data-document="3"><span class="res-en">Structural drawing PDF</span><span class="res-zh">结构图 PDF</span></a></nav>
  </div>
  <div class="chrome-header-controls">
@@ -1843,7 +1843,7 @@ const RebarNavigator = (() => {
      const bars=adapter.bars(key), items=bars.map(adapter.info);
      const length=items.reduce((sum,bar)=>sum+bar.length,0);
      totals.length+=length;totals.count+=bars.length;
-     totals.kg+=items.reduce((sum,bar)=>sum+(bar.kg??bar.length*bar.dia**2/16950),0);
+     totals.kg+=items.reduce((sum,bar)=>sum+(bar.kg??bar.length*bar.dia**2/162200),0);
      const row=document.createElement('div');row.className='nav-mark';
      const swatch=document.createElement('i');swatch.style.background=color(adapter.members(key)[0]);
      const lengths=items.map(bar=>bar.length), min=Math.min(...lengths), max=Math.max(...lengths);
