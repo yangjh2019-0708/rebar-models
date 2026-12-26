@@ -175,3 +175,5 @@ header #themeToggle[aria-pressed=true]{border-color:#40718f}
 @media(max-width:1050px){
  .scene:has(.nav-back:not([hidden])) #dimensionLegend.chrome-legend{right:110px}
 }
+@media(max-width:719px){.scene .selection-count{max-height:calc(100% - 150px)}}
+@media(max-width:700px){[data-viewer-toolbar] #bestAngle{grid-column:span 5}}

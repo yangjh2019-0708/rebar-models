@@ -347,7 +347,9 @@ window.RebarPresentation = (() => {
    dragging=!(gestureBlocked()||event.pointerType==='touch')&&event.button===1;
   },{capture:true,passive:true});
   model.canvas.addEventListener('pointermove',event=>{
-   if(event.pointerType==='touch'&&!gestureBlocked())settle();
+   if(gestureBlocked())return;
+   if(event.pointerType==='touch')settle();
+   else if(event.buttons&4){dragging=true;clearTimeout(settleTimer);settleTimer=setTimeout(()=>{settleTimer=0;dragging=false;model.resize();},190);}
   },{capture:true,passive:true});
   for(const type of ['pointerup','pointercancel','lostpointercapture']){
    model.canvas.addEventListener(type,()=>{

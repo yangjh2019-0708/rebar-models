@@ -1,5 +1,6 @@
 (()=>{'use strict';
 // 碰撞点按模型当前钢筋位置计算，不存旧结果；马凳紧贴所托钢筋网属正常，不列
+const arcOf=(k,i)=>{const v=model.marks[k],q=v.pieces[i];return q.arc??=barArc(q.points,v.record.bendRadius);};
 const LIMIT=2,TOL=.05,EPS=.03;
 const en=()=>document.documentElement.lang==='en',T=(z,e)=>en()?e:z,$=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;};
 const bar=k=>k[0]+' #'+(k[1]+1),KEY='clash-live-'+location.pathname;
@@ -7,10 +8,10 @@ const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+
 function closest(p,d1,q,d2){const w=sub(p,q),a=dot(d1,d1),e=dot(d2,d2),f=dot(d2,w),c=dot(d1,w),b=dot(d1,d2),den=a*e-b*b;let s=den<1e-6*a*e?0:clip((b*f-c*e)/den),u=(b*s+f)/e;if(u<0){u=0;s=clip(-c/a);}else if(u>1){u=1;s=clip((b-c)/a);}return[add(p,d1,s),add(q,d2,u)];}
 function plane(w,d1,d2){d1=unit(d1);d2=unit(d2);const c=cross(d1,d2);if(len(w)<.05)w=len(c)>.05?c:cross(d1,Math.abs(d1[2])<.9?[0,0,1]:[1,0,0]);w=unit(w);let n=add(d1,w,-dot(d1,w));if(len(n)<.2)n=add(d2,w,-dot(d2,w));return[w,cross(w,unit(n))];}
 function compute(){const S=[];let id=0;
- for(const k in model.marks){const m=model.marks[k],r=m.record.diameter/2;m.pieces.forEach((p,i)=>{for(let s=1;s<p.points.length;s++){const a=p.points[s-1],b=p.points[s];S.push({k:[k,i],id,r,a,d:sub(b,a),lo:[0,1,2].map(j=>Math.min(a[j],b[j])-r-LIMIT),hi:[0,1,2].map(j=>Math.max(a[j],b[j])+r+LIMIT)});}id++;});}
- S.sort((a,b)=>a.lo[0]-b.lo[0]);const D=new Map();
- for(let i=0;i<S.length;i++)for(let j=i+1;j<S.length&&S[j].lo[0]<=S[i].hi[0];j++){let A=S[i],B=S[j];if(A.id===B.id||A.lo[1]>B.hi[1]||B.lo[1]>A.hi[1]||A.lo[2]>B.hi[2]||B.lo[2]>A.hi[2])continue;if(A.id>B.id)[A,B]=[B,A];
-  const[p,q]=closest(A.a,A.d,B.a,B.d),g=len(sub(p,q))-A.r-B.r;if(g>=LIMIT-EPS||(g>-TOL&&(A.k[0]==='2K1'||B.k[0]==='2K1')))continue;const key=A.id+'|'+B.id,o=D.get(key);if(!o||g<o.gap)D.set(key,{a:A.k,b:B.k,gap:g,at:mul(add(p,q,1),.5),pv:plane(sub(q,p),A.d,B.d)});}
+ for(const k in model.marks){const m=model.marks[k],r=m.record.diameter/2;m.pieces.forEach((p,i)=>{const P=arcOf(k,i);for(let s=1;s<P.length;s++){const a=P[s-1],b=P[s];S.push({k:[k,i],id,r,a,d:sub(b,a),lo:[0,1,2].map(j=>Math.min(a[j],b[j])-r-LIMIT),hi:[0,1,2].map(j=>Math.max(a[j],b[j])+r+LIMIT)});}id++;});}
+ const D=new Map();
+ barPairs(S,(A,B)=>{if(A.id>B.id)[A,B]=[B,A];
+  const[p,q]=closest(A.a,A.d,B.a,B.d),g=len(sub(p,q))-A.r-B.r;if(g>=LIMIT-EPS||(g>-TOL&&(A.k[0]==='2K1'||B.k[0]==='2K1')))return;const key=A.id+'|'+B.id,o=D.get(key);if(!o||g<o.gap)D.set(key,{a:A.k,b:B.k,gap:g,at:mul(add(p,q,1),.5),pv:plane(sub(q,p),A.d,B.d)});});
  const all=[...D.values()].map(c=>({...c,hit:c.gap<-TOL})).sort((x,y)=>x.gap-y.gap);let h=0,n=0;for(const c of all){c.id=c.hit?'C'+String(++h).padStart(3,'0'):'J'+String(++n).padStart(3,'0');c.key=bar(c.a)+'×'+bar(c.b)+'@'+c.at.map(x=>Math.round(x)).join();}return all;}
 const list0=compute(),hits0=list0.filter(c=>c.hit).length,near0=list0.length-hits0;
 let state={};try{state=JSON.parse(localStorage.getItem(KEY)||'{}');}catch{}
@@ -19,7 +20,7 @@ const scene=document.querySelector('.scene'),view=document.getElementById('view'
 const layer=$('canvas','clash-layer');view.after(layer);
 const open=$('button','clash-open');open.type='button';scene.append(open);
 const placeOpen=()=>{const bar=document.querySelector('[data-viewer-toolbar]');if(!bar)return;const s=scene.getBoundingClientRect(),b=[...bar.querySelectorAll("button,select,a"),...document.querySelectorAll(".view-instructions")].map(x=>x.getBoundingClientRect()).filter(r=>r.width&&r.top<s.top+s.height/2);const top=innerWidth<720||!b.length?64:Math.max(...b.map(r=>r.bottom))-s.top+8;open.style.left='12px';open.style.top=top+'px';{box.style.left=innerWidth<720?'':'12px';box.style.top=innerWidth<720?'':top+'px';}};
-const placeWatch=new ResizeObserver(placeOpen);placeWatch.observe(document.querySelector('[data-viewer-toolbar]')||scene);document.querySelectorAll('.view-instructions').forEach(x=>placeWatch.observe(x));addEventListener('load',()=>setTimeout(placeOpen,300));addEventListener('resize',placeOpen);document.addEventListener('change',()=>requestAnimationFrame(placeOpen));
+const placeWatch=new ResizeObserver(placeOpen);placeWatch.observe(document.querySelector('[data-viewer-toolbar]')||scene);document.querySelectorAll('.view-instructions').forEach(x=>placeWatch.observe(x));addEventListener('load',()=>[300,1200,2500].forEach(t=>setTimeout(placeOpen,t)));addEventListener('resize',placeOpen);document.addEventListener('change',()=>requestAnimationFrame(placeOpen));
 const box=$('section','clash-panel');box.setAttribute('aria-label','clash points');scene.append(box);
 const head=$('div','clash-head'),title=$('b'),close=$('button','','×');close.type='button';close.setAttribute('aria-label','close');head.append(title,close);
 const sum=$('p','clash-sum'),tabs=$('div','clash-row'),card=$('div','clash-card'),list=$('div','clash-list'),foot=$('div','clash-row');box.append(head,sum,tabs,card,list,foot);
@@ -34,7 +35,7 @@ function step(d){const v=vis();if(!v.length)return;const q=v.indexOf(cur);focus(
 function mark(s){if(cur<0)return;const k=list0[cur].key;if(state[k]===s)delete state[k];else state[k]=s;try{localStorage.setItem(KEY,JSON.stringify(state));}catch{}render();}
 function section(){const c=list0[cur],cv=$('canvas'),W=132,H=96,r=2,S=2.4;cv.width=W*r;cv.height=H*r;cv.style.width=W+'px';cv.style.height=H+'px';const g=cv.getContext('2d'),im=g.createImageData(W*r,H*r),px=im.data,[e1,e2]=c.pv;
  const near=(P,q)=>{let m=1e9;for(let i=1;i<P.length;i++){const d=sub(P[i],P[i-1]),w=sub(q,P[i-1]);m=Math.min(m,len(add(w,d,-clip(dot(w,d)/dot(d,d)))));}return m;};
- const A=model.marks[c.a[0]].pieces[c.a[1]].points,B=model.marks[c.b[0]].pieces[c.b[1]].points,ra=model.marks[c.a[0]].record.diameter/2,rb=model.marks[c.b[0]].record.diameter/2;
+ const A=arcOf(...c.a),B=arcOf(...c.b),ra=model.marks[c.a[0]].record.diameter/2,rb=model.marks[c.b[0]].record.diameter/2;
  for(let y=0;y<H*r;y++)for(let x=0;x<W*r;x++){const q=add(add(c.at,e1,(x-W*r/2)/(S*r)),e2,(y-H*r/2)/(S*r)),ia=near(A,q)<ra,ib=near(B,q)<rb,k=(y*W*r+x)*4,col=ia&&ib?[20,20,20]:ia?[215,60,60]:ib?[60,115,215]:[255,255,255];px[k]=col[0];px[k+1]=col[1];px[k+2]=col[2];px[k+3]=255;}
  g.putImageData(im,0,0);return cv;}
 function render(){const v=vis(),keys=list0.map(c=>state[c.key]),ok=keys.filter(x=>x==='ok').length,bad=keys.filter(x=>x==='bad').length;
@@ -52,7 +53,7 @@ function render(){const v=vis(),keys=list0.map(c=>state[c.key]),ok=keys.filter(x
 let hits=[];
 function paint(){const w=view.clientWidth,h=view.clientHeight,r=Math.min(devicePixelRatio||1,2);if(layer.width!==Math.round(w*r)||layer.height!==Math.round(h*r)){layer.width=Math.round(w*r);layer.height=Math.round(h*r);}layer.style.left=view.offsetLeft+'px';layer.style.top=view.offsetTop+'px';layer.style.width=w+'px';layer.style.height=h+'px';
  const g=layer.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);hits=[];if(!show||box.hidden||Number(explode.value))return;const{project}=navigationFrame(w,h),v=vis(),placed=[];
- if(cur>=0){const c=list0[cur],sc=navigationFrame(w,h).scale;g.lineCap=g.lineJoin='round';for(const[k,col]of[[c.b,'rgba(30,100,210,.8)'],[c.a,'rgba(215,40,40,.8)']]){const q=model.marks[k[0]],P=q.pieces[k[1]].points.map(x=>project(x));g.strokeStyle=col;g.lineWidth=q.record.diameter*sc;g.beginPath();P.forEach((s,i)=>i?g.lineTo(s[0],s[1]):g.moveTo(s[0],s[1]));g.stroke();}}
+ if(cur>=0){const c=list0[cur],sc=navigationFrame(w,h).scale;g.lineCap=g.lineJoin='round';for(const[k,col]of[[c.b,'rgba(30,100,210,.8)'],[c.a,'rgba(215,40,40,.8)']]){const q=model.marks[k[0]],P=arcOf(...k).map(x=>project(x));g.strokeStyle=col;g.lineWidth=q.record.diameter*sc;g.beginPath();P.forEach((s,i)=>i?g.lineTo(s[0],s[1]):g.moveTo(s[0],s[1]));g.stroke();}}
  g.font='600 11px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
  for(const i of [...v.filter(i=>i!==cur),...(cur>=0?[cur]:[])]){const c=list0[i],p=project(c.at),on=i===cur,s=state[c.key];if(p[0]<0||p[1]<0||p[0]>w||p[1]>h)continue;
   const col=s==='ok'?'#1c8a4b':s==='bad'||c.hit?'#c22222':'#7a6a1e';g.lineWidth=on?3:1.5;g.strokeStyle='#fff';g.fillStyle=col;
