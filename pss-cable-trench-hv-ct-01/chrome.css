@@ -57,7 +57,7 @@ header #themeToggle[aria-pressed=true]{border-color:#40718f}
  [data-viewer-toolbar] #measureClear{width:153px}
  [data-viewer-toolbar] button,[data-viewer-toolbar] select{white-space:normal}
  #selectionCount.selection-count{left:16px;bottom:76px;padding:9px 14px;font-size:16px;
-  max-height:min(var(--popup-room,100%),calc(100% - 100px - var(--chrome-legend-top,57px)))}
+  max-height:min(var(--popup-room,100%),calc(100% - 140px - var(--chrome-legend-top,57px)))}
 }
 @media(min-width:1051px) and (max-width:1210px){
  [data-viewer-toolbar] #direction{width:142px}
@@ -175,3 +175,6 @@ header #themeToggle[aria-pressed=true]{border-color:#40718f}
 @media(max-width:1050px){
  .scene:has(.nav-back:not([hidden])) #dimensionLegend.chrome-legend{right:110px}
 }
+@media(max-width:719px){.scene .selection-count{max-height:calc(100% - 150px)}}
+@media(max-width:700px){[data-viewer-toolbar] #bestAngle{grid-column:span 5}}
+@media(max-width:700px){.scene[data-panel="frame"] #selectionCount.selection-count{top:100px;max-height:calc(100% - 210px)}}
