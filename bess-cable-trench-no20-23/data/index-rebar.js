@@ -1,1 +1,1 @@
-const reinforcement={"layers":{},"layerNames":{},"series":[],"marks":{}};
+const reinforcement={"layers":{},"layerNames":{},"layerNamesEn":{},"series":[],"marks":{}};

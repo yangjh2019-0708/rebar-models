@@ -32,7 +32,7 @@ window.BBS_SHAPES={"L":[{"p": [[0.0, 0.443], [1.0, 0.443], [1.0, -0.004]], "t": 
    let n=[-(b[1]-a[1])/L,(b[0]-a[0])/L];const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dot=(mx-cx)*n[0]+(my-cy)*n[1];
    if(dot<-.5||(Math.abs(dot)<=.5&&n[1]>0))n=[-n[0],-n[1]];if(flip)n=[-n[0],-n[1]];
    let best=null;
-   for(let d=0;d<=40;d+=4){for(const side of [1,-1])for(const f of [.5,.35,.65,.15,.85,-.1,1.1]){
+   for(let d=0;d<=40;d+=4){for(const side of [1,-1])if(!best)for(const f of [.5,.35,.65,.15,.85,-.1,1.1]){
      const px=a[0]+(b[0]-a[0])*f,py=a[1]+(b[1]-a[1])*f,nx=n[0]*side,ny=n[1]*side;
      const r=Math.abs(nx)*z.width/2+Math.abs(ny)*z.height/2+5+d,X=px+nx*r,Y=py+ny*r;
      const box={x:X-z.width/2,y:Y-z.height/2,width:z.width,height:z.height};
