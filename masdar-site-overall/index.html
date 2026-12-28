@@ -182,10 +182,27 @@ aside .layer { grid-template-columns: minmax(0,1fr) auto; }
 <link rel="stylesheet" href="chrome.css">
 <link rel="stylesheet" href="mark-tree.css">
 <link rel="stylesheet" href="viewer.css">
+<style id="ui-fs-collapse">
+.side-toggle{display:none}
+@media(min-width:1051px){
+ main{position:relative}
+ .side-toggle{display:flex;align-items:center;justify-content:center;position:absolute;top:50%;right:296px;transform:translateY(-50%);z-index:6;width:22px;height:72px;padding:0;border-radius:8px 0 0 8px;border-right:0;font-size:18px;line-height:1;font-weight:700;opacity:.85}
+ .side-toggle:hover{opacity:1}
+ main.side-collapsed{grid-template-columns:minmax(0,1fr) 0}
+ main.side-collapsed>#reviewSidebar{display:none}
+ main.side-collapsed .side-toggle{right:0}
+}
+#fullView{min-width:42px;font-weight:700}
+@media(min-width:1051px){#viewControls{grid-auto-flow:column;grid-auto-columns:42px}#fullView{padding-inline:0}}
+html.view-fs header[data-viewer-chrome]{display:none}
+html.view-fs main{height:100dvh;min-height:0}
+html.view-fs .scene{min-height:0}
+html.view-fs-fallback main{position:fixed;inset:0;z-index:40;background:var(--bg)}
+</style>
 </head>
 <body>
 <header data-viewer-chrome>
- <div class="chrome-heading"><h1><span data-i18n="title">Overall Site Layout 3D Model</span> <span id="modelVersion">V07</span></h1><strong id="summary"></strong><p class="chrome-metadata"><span class="res-en">BESS GAD-0001 Rev06 · Substation GAD-0001 Rev04 · mm · UTM 40N · ±0.000 = +29.50 m · 28-Dec-2026</span><span class="res-zh">储能 GAD-0001 Rev06 · 升压站 GAD-0001 Rev04 · 单位 mm · UTM 40N · ±0.000 = +29.50 m · 28-Dec-2026</span></p>
+ <div class="chrome-heading"><h1><span data-i18n="title">Overall Site Layout 3D Model</span> <span id="modelVersion">V08</span></h1><strong id="summary"></strong><p class="chrome-metadata"><span class="res-en">BESS GAD-0001 Rev06 · Substation GAD-0001 Rev04 · mm · UTM 40N · ±0.000 = +29.50 m · 29-Dec-2026</span><span class="res-zh">储能 GAD-0001 Rev06 · 升压站 GAD-0001 Rev04 · 单位 mm · UTM 40N · ±0.000 = +29.50 m · 29-Dec-2026</span></p>
  </div>
  <div class="chrome-header-controls">
   <label for="language" id="languageLabel" data-i18n="language">Language</label>
@@ -203,7 +220,7 @@ aside .layer { grid-template-columns: minmax(0,1fr) auto; }
   <div class="toolbar" data-viewer-toolbar>
    <div class="view-controls" id="viewControls">
     <button data-view="iso" aria-pressed="true" data-i18n="iso">Isometric</button><button data-view="top" aria-pressed="false" data-i18n="plan">Plan</button>
-    <select id="direction" data-i18n-aria="direction" aria-label="View direction"><option value="iso" data-i18n="direction">View direction</option><option value="front" data-i18n="v_front"></option><option value="back" data-i18n="v_back"></option><option value="left" data-i18n="v_left"></option><option value="right" data-i18n="v_right"></option><option value="top" data-i18n="v_top"></option><option value="bottom" data-i18n="v_bottom"></option></select><button id="zoomOut" class="zoom-button" data-i18n-aria="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" class="zoom-button" data-i18n-aria="zoomIn" aria-label="Zoom in">+</button><span class="reset-tools"><button id="reset" data-i18n="reset">Reset</button><button id="bestAngle" type="button" data-i18n-aria="bestAngle" data-i18n-title="bestAngleTitle" aria-label="Best angle">⌖</button></span>
+    <select id="direction" data-i18n-aria="direction" aria-label="View direction"><option value="iso" data-i18n="direction">View direction</option><option value="front" data-i18n="v_front"></option><option value="back" data-i18n="v_back"></option><option value="left" data-i18n="v_left"></option><option value="right" data-i18n="v_right"></option><option value="top" data-i18n="v_top"></option><option value="bottom" data-i18n="v_bottom"></option></select><button id="zoomOut" class="zoom-button" data-i18n-aria="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" class="zoom-button" data-i18n-aria="zoomIn" aria-label="Zoom in">+</button><span class="reset-tools"><button id="reset" data-i18n="reset">Reset</button><button id="bestAngle" type="button" data-i18n-aria="bestAngle" data-i18n-title="bestAngleTitle" aria-label="Best angle">⌖</button></span><button id="fullView" type="button" aria-pressed="false" aria-label="Full screen" title="Full screen">⛶</button>
    </div>
    <div class="measure-tools" id="measureTools"><select id="measureMode" data-i18n-aria="measureAria" aria-label="Planar measurement" disabled><option value="" data-i18n="m_off">Measure · Off</option><option value="linear" data-i18n="m_linear">Linear distance</option><option value="aligned" data-i18n="m_aligned">Aligned distance</option><option value="angle" data-i18n="m_angle">Angle</option></select><button id="measureClear" disabled data-i18n="measureClear">Clear measurement</button>
     <button id="finishMeasure" class="touch-finish" type="button" data-i18n="done">Done</button>
@@ -228,6 +245,7 @@ aside .layer { grid-template-columns: minmax(0,1fr) auto; }
   </nav>
   <button type="button" class="nav-back" id="navBack" hidden data-i18n="back">Back to previous view</button><p class="chrome-note" id="chromeNote" role="status" hidden></p>
  </section>
+ <button type="button" class="side-toggle" id="sideToggle" aria-controls="reviewSidebar" aria-expanded="true" aria-label="Collapse menu" title="Collapse menu">›</button>
  <aside id="reviewSidebar" data-viewer-sidebar data-i18n-aria="sidebarAria" aria-label="Layers">
   <button id="closeLayers" class="drawer-close" type="button" data-i18n="collapse">Collapse</button>
   <h2 data-i18n="layersHead">Layers &amp; buildings</h2>
@@ -278,6 +296,26 @@ window.__miss=function(){if(window.__again)return;window.__again=1;var n=9;try{n
 window.__loadFail=function(){try{sessionStorage.removeItem('bess-retry')}catch(e){}var d=document.createElement('div');d.id='loadFail';d.setAttribute('role','alert');d.style.cssText='position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:99;max-width:min(420px,86vw);padding:18px 20px;border:1px solid #b45309;border-radius:8px;background:#fff7ed;color:#451a03;font:15px/1.6 system-ui,sans-serif';d.innerHTML='模型没有加载完整。请检查网络后刷新；仍不行请换新版 Chrome 或 Edge。<br>The model did not finish loading. Check the connection and refresh, or try an up-to-date Chrome or Edge.<br><button style="margin-top:10px;padding:6px 16px;font:inherit" onclick="location.reload()">刷新 / Refresh</button>';document.body.appendChild(d)};</script>
 <script src="data/site.js" onerror="__miss()"></script>
 <script src="data/buildings.js" onerror="__miss()"></script>
+<script id="ui-fs-collapse-js">(function(){
+var R=document.documentElement,M=document.querySelector('main'),T=document.getElementById('sideToggle'),F=document.getElementById('fullView');if(!M||!T||!F)return;
+function zh(){return /^zh/i.test(R.lang||'')}
+function nudge(){try{window.dispatchEvent(new Event('resize'))}catch(e){}}
+function paint(){var c=M.classList.contains('side-collapsed'),f=R.classList.contains('view-fs');
+ var t=c?(zh()?'展开右侧菜单':'Show menu'):(zh()?'收起右侧菜单':'Hide menu');T.textContent=c?'‹':'›';T.title=t;T.setAttribute('aria-label',t);T.setAttribute('aria-expanded',c?'false':'true');
+ var u=f?(zh()?'退出全屏（Esc）':'Exit full screen (Esc)'):(zh()?'全屏查看':'Full screen');F.title=u;F.setAttribute('aria-label',u);F.setAttribute('aria-pressed',f?'true':'false');F.textContent=f?'⤡':'⛶';}
+var K='site-viewer-side-collapsed';try{if(localStorage.getItem(K)==='1')M.classList.add('side-collapsed')}catch(e){}
+T.onclick=function(){var c=M.classList.toggle('side-collapsed');try{localStorage.setItem(K,c?'1':'0')}catch(e){}paint();nudge();};
+function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement}
+function setFs(on,fb){R.classList.toggle('view-fs',on);R.classList.toggle('view-fs-fallback',!!(on&&fb));paint();setTimeout(nudge,60);}
+F.onclick=function(){
+ if(R.classList.contains('view-fs')){if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else setFs(false);return;}
+ var q=R.requestFullscreen||R.webkitRequestFullscreen;
+ if(q){try{var p=q.call(R);if(p&&p.catch)p.catch(function(){setFs(true,true)})}catch(e){setFs(true,true)}}else setFs(true,true);};
+function onChange(){setFs(!!fsEl(),false)}
+document.addEventListener('fullscreenchange',onChange);document.addEventListener('webkitfullscreenchange',onChange);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&R.classList.contains('view-fs-fallback'))setFs(false)});
+new MutationObserver(paint).observe(R,{attributes:true,attributeFilter:['lang']});paint();
+})();</script>
 <script src="app.js" onerror="__miss()"></script>
 <script>if(document.documentElement.dataset.viewerReady==='true'){try{sessionStorage.removeItem('bess-retry')}catch(e){}}else if(!window.__again)__loadFail();</script>
 <script data-visit="masdar-site-overall">addEventListener("load",function(){var s=document.createElement("script");s.async=true;s.src="https://rebar-models-stats.pages.dev/s.js?m=masdar-site-overall";document.head.appendChild(s)})</script></body>
