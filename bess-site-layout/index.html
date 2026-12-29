@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="en" data-kernel="site-viewer K02">
+<html lang="en" data-kernel="site-viewer K03">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:,">
 <title>Masdar BESS · Site Layout 3D Model</title>
 <script>(function(){var r=document.documentElement,q=new URLSearchParams(location.search),s;try{s=localStorage.getItem('rebar-viewer-theme')}catch(e){}r.dataset.theme=q.get('theme')==='light'||(!q.has('theme')&&s==='light')?'light':'dark';if(q.get('lang')==='zh')r.lang='zh-CN';})();</script>
@@ -194,6 +195,14 @@ aside .layer { grid-template-columns: minmax(0,1fr) auto; }
 }
 #fullView{min-width:42px;font-weight:700}
 @media(min-width:1051px){#viewControls{grid-auto-flow:column;grid-auto-columns:42px}#fullView{padding-inline:0}}
+#fullFloat{display:none}
+@media(max-width:1050px){ /* 手机、小平板：工具栏收在“视图”面板里，全屏按钮单独浮在画面右上角 */
+ #fullView{display:none}
+ #fullFloat{display:flex;align-items:center;justify-content:center;position:absolute;top:8px;right:8px;z-index:7;width:44px;height:44px;padding:0;font-size:20px;line-height:1;font-weight:700;opacity:.9}
+ .scene .nav-back{right:60px}
+}
+#fsHint{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:60;max-width:min(86vw,520px);padding:9px 14px;border-radius:8px;background:rgba(11,20,33,.94);color:#fff;border:1px solid #4a6580;font:600 14px/1.5 system-ui,"Microsoft YaHei",sans-serif;text-align:center;pointer-events:none}
+#fsHint[hidden]{display:none}
 html.view-fs header[data-viewer-chrome]{display:none}
 html.view-fs main{height:100dvh;min-height:0}
 html.view-fs .scene{min-height:0}
@@ -202,7 +211,7 @@ html.view-fs-fallback main{position:fixed;inset:0;z-index:40;background:var(--bg
 </head>
 <body>
 <header data-viewer-chrome>
- <div class="chrome-heading"><h1><span data-i18n="title">BESS Site Layout 3D Model</span> <span id="modelVersion">V06</span></h1><strong id="summary"></strong><p class="chrome-metadata"><span class="res-en">GAD-0001 Rev06 · GAD-0003 · GAD-0006 Rev04 · GAD-0007 Rev04 · mm · UTM 40N · ±0.000 = +29.50 m · 29-Dec-2026</span><span class="res-zh">GAD-0001 Rev06 · GAD-0003 · GAD-0006 Rev04 · GAD-0007 Rev04 · 单位 mm · UTM 40N · ±0.000 = +29.50 m · 29-Dec-2026</span></p>
+ <div class="chrome-heading"><h1><span data-i18n="title">BESS Site Layout 3D Model</span> <span id="modelVersion">V07</span></h1><strong id="summary"></strong><p class="chrome-metadata"><span class="res-en">GAD-0001 Rev06 · GAD-0003 · GAD-0006 Rev04 · GAD-0007 Rev04 · mm · UTM 40N · ±0.000 = +29.50 m · 29-Dec-2026</span><span class="res-zh">GAD-0001 Rev06 · GAD-0003 · GAD-0006 Rev04 · GAD-0007 Rev04 · 单位 mm · UTM 40N · ±0.000 = +29.50 m · 29-Dec-2026</span></p>
  </div>
  <div class="chrome-header-controls">
   <label for="language" id="languageLabel" data-i18n="language">Language</label>
@@ -211,7 +220,7 @@ html.view-fs-fallback main{position:fixed;inset:0;z-index:40;background:var(--bg
 </header>
 <main>
  <section class="scene" data-i18n-aria="sceneAria" aria-label="Interactive 3D model" data-measuring="false">
-  <div class="model-viewport">
+  <div class="model-viewport"><button id="fullFloat" type="button" aria-pressed="false" aria-label="Full screen" title="Full screen">⛶</button>
   <canvas id="view" tabindex="0" data-i18n-aria="canvasAria" aria-label="Site model"></canvas>
   <canvas id="overlay" aria-hidden="true"></canvas>
   <div id="selectionCount" class="selection-count" role="group" hidden></div>
@@ -298,17 +307,24 @@ window.__loadFail=function(){try{sessionStorage.removeItem('bess-retry')}catch(e
 <script src="data/site.js" onerror="__miss()"></script>
 <script src="data/buildings.js" onerror="__miss()"></script>
 <script id="ui-fs-collapse-js">(function(){
-var R=document.documentElement,M=document.querySelector('main'),T=document.getElementById('sideToggle'),F=document.getElementById('fullView');if(!M||!T||!F)return;
+var R=document.documentElement,M=document.querySelector('main'),T=document.getElementById('sideToggle'),F=document.getElementById('fullView'),P=document.getElementById('fullFloat');if(!M||!T||!F||!P)return;
 function zh(){return /^zh/i.test(R.lang||'')}
 function nudge(){try{window.dispatchEvent(new Event('resize'))}catch(e){}}
 function paint(){var c=M.classList.contains('side-collapsed'),f=R.classList.contains('view-fs');
  var t=c?(zh()?'展开右侧菜单':'Show menu'):(zh()?'收起右侧菜单':'Hide menu');T.textContent=c?'‹':'›';T.title=t;T.setAttribute('aria-label',t);T.setAttribute('aria-expanded',c?'false':'true');
- var u=f?(zh()?'退出全屏（Esc）':'Exit full screen (Esc)'):(zh()?'全屏查看':'Full screen');F.title=u;F.setAttribute('aria-label',u);F.setAttribute('aria-pressed',f?'true':'false');F.textContent=f?'⤡':'⛶';}
+ var u=f?(zh()?'退出全屏（Esc）':'Exit full screen (Esc)'):(zh()?'全屏查看':'Full screen');[F,P].forEach(function(b){b.title=u;b.setAttribute('aria-label',u);b.setAttribute('aria-pressed',f?'true':'false');b.textContent=f?'⤡':'⛶';});}
 var K='site-viewer-side-collapsed';try{if(localStorage.getItem(K)==='1')M.classList.add('side-collapsed')}catch(e){}
 T.onclick=function(){var c=M.classList.toggle('side-collapsed');try{localStorage.setItem(K,c?'1':'0')}catch(e){}paint();nudge();};
 function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement}
-function setFs(on,fb){R.classList.toggle('view-fs',on);R.classList.toggle('view-fs-fallback',!!(on&&fb));paint();setTimeout(nudge,60);}
-F.onclick=function(){
+function setFs(on,fb){R.classList.toggle('view-fs',on);R.classList.toggle('view-fs-fallback',!!(on&&fb));paint();setTimeout(nudge,60);clearTimeout(ht);if(on)ht=setTimeout(check,450);else if(H)H.hidden=true;}
+/* 点了全屏但没有占满整个屏幕（网页外框或微信不给权限）：说清楚怎么占满。手机浏览器本来就不让网页占满，不提示 */
+var H=null,ht=0;
+function check(){if(!R.classList.contains('view-fs')||!matchMedia('(pointer:fine)').matches)return;if(innerHeight>=screen.height-4&&innerWidth>=screen.width-4)return;
+ var wx=/MicroMessenger/i.test(navigator.userAgent);
+ if(!H){H=document.createElement('div');H.id='fsHint';H.setAttribute('role','status');document.body.appendChild(H);}
+ H.textContent=wx?(zh()?'微信里只能铺满窗口。要占满整个屏幕，请用浏览器打开，再按 F11':'WeChat only fills its window. Open in a browser and press F11 for the whole screen'):(zh()?'已铺满网页。按 F11 占满整个屏幕，再按一次 F11 退出':'Filled the page. Press F11 for the whole screen, F11 again to leave');
+ H.hidden=false;clearTimeout(ht);ht=setTimeout(function(){H.hidden=true},6000);}
+P.onclick=F.onclick=function(){
  if(R.classList.contains('view-fs')){if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else setFs(false);return;}
  var q=R.requestFullscreen||R.webkitRequestFullscreen;
  if(q){try{var p=q.call(R);if(p&&p.catch)p.catch(function(){setFs(true,true)})}catch(e){setFs(true,true)}}else setFs(true,true);};
