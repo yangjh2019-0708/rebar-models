@@ -264,7 +264,7 @@ window.RebarPresentation = (() => {
    set('theme',light()?'light':'dark');
    const target=url.href.replace(/([?&]mark=[^&\x23]*)/g,part=>part.replace(/%2C/gi,','));
    if(target!==location.href)history.replaceState(history.state,'',target);
-   return 'https://yangjh2019-0708.github.io/rebar-models/pss-cable-trench-hv-ct-01/'+location.search+location.hash;
+   return cfg.shareBase?cfg.shareBase+location.search+location.hash:location.href;
   }
   const share=document.createElement('div');
   share.className='chrome-share';
@@ -347,7 +347,9 @@ window.RebarPresentation = (() => {
    dragging=!(gestureBlocked()||event.pointerType==='touch')&&event.button===1;
   },{capture:true,passive:true});
   model.canvas.addEventListener('pointermove',event=>{
-   if(event.pointerType==='touch'&&!gestureBlocked())settle();
+   if(gestureBlocked())return;
+   if(event.pointerType==='touch')settle();
+   else if(cfg.features.arc&&(event.buttons&4)){dragging=true;clearTimeout(settleTimer);settleTimer=setTimeout(()=>{settleTimer=0;dragging=false;model.resize();},190);}
   },{capture:true,passive:true});
   for(const type of ['pointerup','pointercancel','lostpointercapture']){
    model.canvas.addEventListener(type,()=>{

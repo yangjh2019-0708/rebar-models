@@ -1,4 +1,4 @@
-﻿:root{--chrome:#101c2b;--control:#1b2b40;--control-border:#3b4f68;--summary:#addbe9}
+:root{--chrome:#101c2b;--control:#1b2b40;--control-border:#3b4f68;--summary:#addbe9}
 html,body{height:100%;overflow:hidden}
 body{margin:0;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);font:14px/1.5 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
 body>main{min-height:0;height:100%;max-height:none;grid-template-columns:minmax(0,1fr) 296px}

@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 
 /* QR Model 2, byte mode, level L. Coordinates are [row][column]. */
 window.rebarQR = function encodeQR(text) {
