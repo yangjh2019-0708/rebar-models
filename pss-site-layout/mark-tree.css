@@ -53,6 +53,8 @@
  border-bottom: 1px solid var(--line);
 }
 .tree-sticky .nav-search { margin: 0; }
+.type-block { margin-top: 18px; }
+.type-block .tree-types-title { margin-bottom: 6px; }
 .tree-types { margin: 4px 0 6px; display: grid; gap: 0; }
 .tree-types-title { grid-column: 1 / -1; font-size: 11px; opacity: .7; }
 .tree-type { display: grid; grid-template-columns: 20px 9px minmax(0,1fr) auto; align-items: center; column-gap: 6px; min-height: 25px; }

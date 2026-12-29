@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-kernel="site-viewer K01">
+<html lang="en" data-kernel="site-viewer K02">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -202,7 +202,7 @@ html.view-fs-fallback main{position:fixed;inset:0;z-index:40;background:var(--bg
 </head>
 <body>
 <header data-viewer-chrome>
- <div class="chrome-heading"><h1><span data-i18n="title">BESS Site Layout 3D Model</span> <span id="modelVersion">V05</span></h1><strong id="summary"></strong><p class="chrome-metadata"><span class="res-en">GAD-0001 Rev06 · GAD-0003 · GAD-0006 Rev04 · GAD-0007 Rev04 · mm · UTM 40N · ±0.000 = +29.50 m · 29-Dec-2026</span><span class="res-zh">GAD-0001 Rev06 · GAD-0003 · GAD-0006 Rev04 · GAD-0007 Rev04 · 单位 mm · UTM 40N · ±0.000 = +29.50 m · 29-Dec-2026</span></p>
+ <div class="chrome-heading"><h1><span data-i18n="title">BESS Site Layout 3D Model</span> <span id="modelVersion">V06</span></h1><strong id="summary"></strong><p class="chrome-metadata"><span class="res-en">GAD-0001 Rev06 · GAD-0003 · GAD-0006 Rev04 · GAD-0007 Rev04 · mm · UTM 40N · ±0.000 = +29.50 m · 29-Dec-2026</span><span class="res-zh">GAD-0001 Rev06 · GAD-0003 · GAD-0006 Rev04 · GAD-0007 Rev04 · 单位 mm · UTM 40N · ±0.000 = +29.50 m · 29-Dec-2026</span></p>
  </div>
  <div class="chrome-header-controls">
   <label for="language" id="languageLabel" data-i18n="language">Language</label>
@@ -250,9 +250,10 @@ html.view-fs-fallback main{position:fixed;inset:0;z-index:40;background:var(--bg
   <button id="closeLayers" class="drawer-close" type="button" data-i18n="collapse">Collapse</button>
   <h2 data-i18n="layersHead">Layers &amp; buildings</h2>
   <div class="tree-sticky"><div class="nav-search"><input id="markSearch" type="search" data-i18n-ph="search" data-i18n-aria="search" placeholder="Search" aria-label="Search"><button type="button" class="nav-search-clear" id="searchClear" data-i18n="clear">Clear</button></div><p class="tree-none" id="treeNone" role="status" data-i18n="noMatchAll" hidden></p></div>
-  <label class="concrete-toggle" style="display:block;padding:12px 0;margin-bottom:10px;border-bottom:1px solid #425363"><input type="checkbox" id="toggle-concrete" checked> <span data-i18n="concrete">Concrete outline</span></label><div class="layer-actions"><button type="button" id="layersAll" data-i18n="selectAll">Select all</button><button type="button" id="layersNone" data-i18n="selectNone">Select none</button><button class="tree-layer-action" type="button" id="layersInvert" data-i18n="invert">Invert</button></div>
-  <div class="tree-types" id="layerTypes"></div>
   <div class="mark-tree" id="markTree"></div>
+  <div class="type-block"><div class="tree-types-title" data-i18n="byType">Show / hide by type</div>
+  <div class="layer-actions"><button type="button" id="layersAll" data-i18n="selectAll">Select all</button><button type="button" id="layersNone" data-i18n="selectNone">Select none</button><button class="tree-layer-action" type="button" id="layersInvert" data-i18n="invert">Invert</button></div>
+  <div class="tree-types" id="layerTypes"></div></div>
   <div class="section">
    <h2 data-i18n="selHead">Selection</h2>
    <button id="clearSelection" data-i18n="clearSel">Clear selection · Esc</button><button id="restoreHidden" disabled data-i18n="restoreHidden">Restore hidden elements</button>
