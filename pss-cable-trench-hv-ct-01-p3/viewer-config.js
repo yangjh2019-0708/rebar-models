@@ -48,8 +48,8 @@ window.VIEWER_CONFIG = {
   "version": "V03",
   "title": "主变南侧电缆沟 HV-CT-01 & 01A（PART 3）· BBS Rev.2",
   "heading": "{title}",
-  "metadataEn": "MPD0003-HDEC-SS0-CS-DET-0018 Rev.06 · HV-CT-01 / 01A · DRG. 6261-6265 · mm · BBS Rev.2 · {date}",
-  "metadataZh": "MPD0003-HDEC-SS0-CS-DET-0018 Rev.06 · HV-CT-01 / 01A · 图号 6261～6265 · mm · 料表 Rev.2 · {date}",
+  "metadataEn": "MPD0003-HDEC-SS0-CS-DET-0018 Rev.06 · HV-CT-01 / 01A · DRG. 6261-6265, 6330-6334 · mm · BBS Rev.2 · {date}",
+  "metadataZh": "MPD0003-HDEC-SS0-CS-DET-0018 Rev.06 · HV-CT-01 / 01A · 图号 6261～6265、6330～6334 · mm · 料表 Rev.2 · {date}",
   "variants": [
     {
       "value": "0",
