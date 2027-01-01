@@ -44,12 +44,12 @@ window.VIEWER_CONFIG = {
   "hoverZh": " 根 / 本侧",
   "shareBase": "https://yangjh2019-0708.github.io/rebar-models/pss-cable-trench-hv-ct-01-p3/",
   "chairMark": "3Q1",
-  "date": "01-Jan-2027",
-  "version": "V03",
-  "title": "主变南侧电缆沟 HV-CT-01 & 01A（PART 3）· BBS Rev.2",
+  "date": "02-Jan-2027",
+  "version": "V04",
+  "title": "主变南侧电缆沟 HV-CT-01 & 01A（PART 3）· BBS Rev.3",
   "heading": "{title}",
-  "metadataEn": "MPD0003-HDEC-SS0-CS-DET-0018 Rev.06 · HV-CT-01 / 01A · DRG. 6261-6265, 6330-6334 · mm · BBS Rev.2 · {date}",
-  "metadataZh": "MPD0003-HDEC-SS0-CS-DET-0018 Rev.06 · HV-CT-01 / 01A · 图号 6261～6265、6330～6334 · mm · 料表 Rev.2 · {date}",
+  "metadataEn": "MPD0003-HDEC-SS0-CS-DET-0018 Rev.06 · HV-CT-01 / 01A · DRG. 6261-6265, 6330-6334 · mm · BBS Rev.3 · {date}",
+  "metadataZh": "MPD0003-HDEC-SS0-CS-DET-0018 Rev.06 · HV-CT-01 / 01A · 图号 6261～6265、6330～6334 · mm · 料表 Rev.3 · {date}",
   "variants": [
     {
       "value": "0",
@@ -73,8 +73,8 @@ window.VIEWER_CONFIG = {
   "dictionary": {
     "整体模型": [
       [
-        "主变南侧电缆沟 HV-CT-01 & 01A（PART 3）· BBS Rev.2",
-        "Cable Trench HV-CT-01 & 01A, PART 3 (T-330), South of Main Transformer · BBS Rev.2"
+        "主变南侧电缆沟 HV-CT-01 & 01A（PART 3）· BBS Rev.3",
+        "Cable Trench HV-CT-01 & 01A, PART 3 (T-330), South of Main Transformer · BBS Rev.3"
       ],
       [
         "底板底 B1（U 形筋，含外墙外侧立筋）",
