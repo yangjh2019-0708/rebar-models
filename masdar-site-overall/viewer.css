@@ -124,3 +124,32 @@ header #siteArea[hidden]{display:none}
 }
 @media(min-width:701px) and (max-width:1279px){header .chrome-header-controls.has-area{width:370px}}
 @media(max-width:700px){header .has-area #siteArea{height:40px;font-size:12px;padding-inline:4px}}
+
+/* 手机、平板的操作提示：画面顶上一条，给右上角的全屏按钮让位；收起后在原处留一个“?” */
+.touch-tip{position:absolute;z-index:3;top:8px;left:8px;max-width:calc(100% - 68px);display:flex;align-items:center;gap:4px;box-sizing:border-box;min-height:44px;padding:2px 2px 2px 10px;border:1px solid #3b4f68;border-radius:8px;background:#101c2bf0;color:#f2f7ff;pointer-events:none}
+.touch-tip .tt-items{display:flex;gap:16px;min-width:0}
+.touch-tip .tt-item{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.touch-tip .tt-item>span{display:flex;align-items:baseline;gap:5px}
+.touch-tip svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:#81d7fa}
+.touch-tip small{font-size:13px;color:#c3d2e0}.touch-tip b{font-size:14px}
+.touch-tip button{pointer-events:auto;flex:none;width:40px;height:40px;padding:0;border:0;background:none;color:#c3d2e0;font-size:22px;line-height:1}
+#touchTipOpen{position:absolute;z-index:3;top:8px;right:58px;width:44px;height:44px;padding:0;font-size:20px;font-weight:700;opacity:.9}
+:root[data-theme=light] .touch-tip{background:#fffffff2;color:#12243a;border-color:#b6c4d2}
+:root[data-theme=light] .touch-tip svg{color:#0b6a94}:root[data-theme=light] .touch-tip small,:root[data-theme=light] .touch-tip button{color:#44586c}
+.scene:has(#touchTipOpen:not([hidden])) .nav-back{right:110px}
+.scene:has(.nav-back:not([hidden])) .touch-tip{top:58px}
+.scene[data-panel=frame] .touch-tip,.scene[data-panel=views] .touch-tip,.scene[data-panel=measure] .touch-tip,.scene[data-measuring=true] .touch-tip{display:none}
+@media(min-width:1051px){ /* 横放的平板：工具栏在顶上，提示接在工具栏下面 */
+ .touch-tip{top:calc(var(--chrome-legend-top,57px) + 2px);left:13px;max-width:calc(100% - 26px)}
+ #touchTipOpen{top:calc(var(--chrome-legend-top,57px) + 2px);left:13px;right:auto}
+ .scene:has(#touchTipOpen:not([hidden])) .nav-back{right:12px}
+ .scene:has(.nav-back:not([hidden])) .touch-tip{top:calc(var(--chrome-legend-top,57px) + 2px)}
+}
+@media(max-width:700px){ /* 竖拿手机：图在左，两行小字在右，平分宽度 */
+ .touch-tip{right:60px;max-width:none;padding:4px 0 4px 6px;gap:0}
+ .touch-tip .tt-items{flex:1;gap:2px;justify-content:space-between}
+ .touch-tip .tt-item{flex-direction:column;gap:1px;flex:1;text-align:center}
+ .touch-tip .tt-item>span{flex-direction:column;align-items:center;gap:0;line-height:15px}
+ .touch-tip small{font-size:11px;white-space:nowrap}.touch-tip b{font-size:13px}
+ .touch-tip button{width:30px;height:44px}
+}
