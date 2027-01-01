@@ -1,0 +1,1 @@
+window.addEventListener('load',()=>{const control=document.getElementById('language'),requested=new URLSearchParams(location.search).get('lang');if(control && ['en','zh'].includes(requested)){control.value=requested;control.dispatchEvent(new Event('change',{bubbles:true}));}});
