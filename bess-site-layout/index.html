@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-kernel="site-viewer K04">
+<html lang="en" data-kernel="site-viewer K06">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -211,7 +211,7 @@ html.view-fs-fallback main{position:fixed;inset:0;z-index:40;background:var(--bg
 </head>
 <body>
 <header data-viewer-chrome>
- <div class="chrome-heading"><h1><span data-i18n="title">BESS Site Layout 3D Model</span> <span id="modelVersion">V08</span></h1><strong id="summary"></strong><p class="chrome-metadata"><span class="res-en">GAD-0001 Rev06 · GAD-0003 · GAD-0006 Rev04 · GAD-0007 Rev04 · mm · UTM 40N · ±0.000 = +29.50 m · 31-Dec-2026</span><span class="res-zh">GAD-0001 Rev06 · GAD-0003 · GAD-0006 Rev04 · GAD-0007 Rev04 · 单位 mm · UTM 40N · ±0.000 = +29.50 m · 31-Dec-2026</span></p>
+ <div class="chrome-heading"><h1><span data-i18n="title">BESS Site Layout 3D Model</span> <span id="modelVersion">V09</span></h1><strong id="summary"></strong><p class="chrome-metadata"><span class="res-en">GAD-0001 Rev06 · GAD-0003 · GAD-0006 Rev04 · GAD-0007 Rev04 · mm · UTM 40N · ±0.000 = +29.50 m · 01-Jan-2027</span><span class="res-zh">GAD-0001 Rev06 · GAD-0003 · GAD-0006 Rev04 · GAD-0007 Rev04 · 单位 mm · UTM 40N · ±0.000 = +29.50 m · 01-Jan-2027</span></p>
  </div>
  <div class="chrome-header-controls">
   <label for="language" id="languageLabel" data-i18n="language">Language</label>
@@ -291,7 +291,7 @@ html.view-fs-fallback main{position:fixed;inset:0;z-index:40;background:var(--bg
    <div class="display-options">
     <label><input type="checkbox" id="opt-edges" checked> <span data-i18n="o_edges">Element edges</span></label>
     <label><input type="checkbox" id="opt-shadow"> <span data-i18n="o_shadow">Shadows</span></label>
-    <label><input type="checkbox" id="opt-labels" checked> <span data-i18n="o_labels">Building names</span></label>
+    <label class="label-mode"><span data-i18n="o_labels">Building names</span> <select id="opt-labels"><option value="auto" data-i18n="la_auto"></option><option value="all" data-i18n="la_all"></option><option value="off" data-i18n="la_off"></option></select></label>
     <label><input type="checkbox" id="opt-under"> <span data-i18n="o_under">Translucent ground (see below grade)</span></label>
    </div>
    <p class="note" id="stats"></p>
