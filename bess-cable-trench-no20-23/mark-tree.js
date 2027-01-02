@@ -165,7 +165,7 @@ window.RebarMarkTree = (() => {
    const sections = new Set(groups.map(group => group.section).filter(Boolean));
    for (const section of sections) section.node.hidden = !!query;
    for (const {category, section, items, series, toggle} of groups) {
-    for (const item of items) item.row.hidden = !!query && ![item.mark, ...adapter.members(item.mark)].some(mark => mark.toUpperCase().includes(query));
+    for (const item of items) item.row.hidden = !!query && !item.mark.toUpperCase().includes(query);
     category.hidden = !!query && items.every(item => item.row.hidden);
     if (section && !category.hidden) section.node.hidden = false;
     if (query) {
