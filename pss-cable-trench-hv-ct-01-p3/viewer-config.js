@@ -56,7 +56,7 @@ window.VIEWER_CONFIG = {
       "label": "01 / 01A"
     }
   ],
-  "badge": " · BBS Rev.2 · {date}",
+  "badge": " · BBS Rev.3 · {date}",
   "sectionLabelY": "纵剖 Y=750",
   "sectionLabelX": "横剖 X=9000",
   "plateLabel": " 半透明盖板、现浇板",
@@ -68,7 +68,7 @@ window.VIEWER_CONFIG = {
   "sliderInitial": "750",
   "cutExample": "例如：东沟纵剖",
   "coordinates": "平面坐标：X 向北（主变一侧），Y 向西；沟顶（TOC）Z = 0。HV-CT-01 底板底 Z = −1550，HV-CT-01A 底板底由 −1512.5 坡到 −2750 mm。模型和料单都是 330 号主变南侧一处三条沟（西沟、中沟、东沟），单根长已扣弯曲。HV-CT-01 与 01A 之间、与主沟接头之间都是沉降缝，钢筋在本段内收头。",
-  "basis": "DET-0018 Rev.06 · HV-CT-01 / 01A · BBS Rev.2",
+  "basis": "DET-0018 Rev.06 · HV-CT-01 / 01A · BBS Rev.3",
   "reviewNote": "复核稿。钢筋净距不小于 2 mm，保护层守 40/75，搭接不小于 70D（从对方钢筋端头量）；马凳筋紧贴所托钢筋网。弯角按总说明 DET-0002 的弯折直径画弧，钢筋粗细按 1:1。碰撞点由页面按当前钢筋位置计算。",
   "dictionary": {
     "整体模型": [
