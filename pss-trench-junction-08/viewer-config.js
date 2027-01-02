@@ -1,6 +1,6 @@
 window.VIEWER_CONFIG = {
   "site": "pss-trench-junction-08",
-  "kernel": "K01",
+  "kernel": "K02",
   "status": "正式",
   "features": {
     "clash": true,
@@ -40,7 +40,7 @@ window.VIEWER_CONFIG = {
   "shareBase": "https://yangjh2019-0708.github.io/rebar-models/pss-trench-junction-08/",
   "chairMark": null,
   "date": "22-Dec-2026",
-  "version": "V08",
+  "version": "V09",
   "title": "主变南侧电缆沟-三通接头 J08 · BBS Rev.1",
   "heading": "{title}",
   "metadataEn": "MPD0003-HDEC-SS0-CS-DET-0018 Rev.06 · J08 · mm · BBS Rev.1 · {date}",

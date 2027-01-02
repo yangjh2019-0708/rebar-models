@@ -1,6 +1,6 @@
 window.VIEWER_CONFIG = {
   "site": "lvc-trench-junction-2",
-  "kernel": "K01",
+  "kernel": "K02",
   "status": "正式",
   "features": {
     "clash": false,
@@ -40,7 +40,7 @@ window.VIEWER_CONFIG = {
   "shareBase": "",
   "chairMark": null,
   "date": "09-Dec-2026",
-  "version": "V07",
+  "version": "V08",
   "title": "LVC电缆沟-节点2（四通） · BBS Rev.5",
   "heading": "LVC电缆沟-节点2（四通）",
   "metadataEn": "MPD0003-HDEC-SS0-CS-DET-0018 Rev.06 · LVC 6289-6291 · mm · BBS Rev.5 · {date}",

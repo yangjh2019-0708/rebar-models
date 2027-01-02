@@ -1,6 +1,6 @@
 window.VIEWER_CONFIG = {
   "site": "lvc-cable-trench-junctions",
-  "kernel": "K01",
+  "kernel": "K02",
   "status": "正式",
   "features": {
     "clash": false,
@@ -40,7 +40,7 @@ window.VIEWER_CONFIG = {
   "shareBase": "",
   "chairMark": null,
   "date": "04-Dec-2026",
-  "version": "V03",
+  "version": "V04",
   "title": "LVC电缆沟-三个节点 · BBS-1204",
   "heading": "LVC电缆沟-三个节点",
   "metadataEn": "MPD0003-HDEC-SS0-CS-DET-0018 Rev.06 · LVC 1204 · mm · BBS 1204 · {date}",

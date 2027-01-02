@@ -1,6 +1,6 @@
 window.VIEWER_CONFIG = {
   "site": "pss-cable-trench-hv-ct-01-p2",
-  "kernel": "K01",
+  "kernel": "K02",
   "status": "正式",
   "features": {
     "clash": true,
@@ -45,7 +45,7 @@ window.VIEWER_CONFIG = {
   "shareBase": "https://yangjh2019-0708.github.io/rebar-models/pss-cable-trench-hv-ct-01-p2/",
   "chairMark": "2K1",
   "date": "26-Dec-2026",
-  "version": "V03",
+  "version": "V04",
   "title": "主变南侧电缆沟 HV-CT-01 & 01A（PART 2，T-340、T-320）· BBS Rev.2",
   "heading": "{title}",
   "metadataEn": "MPD0003-HDEC-SS0-CS-DET-0018 Rev.06 · HV-CT-01 / 01A · DRG. 6256-6260 · mm · BBS Rev.2 · {date}",

@@ -308,7 +308,7 @@ window.RebarPresentation = (() => {
   function sync(){
    updateLabels();
    const count=navigation.selected().length;
-   const titleRow=count>1?popup.querySelector('.nav-selection-heading'):null;
+   const titleRow=count?popup.querySelector('.nav-selection-heading'):null;
    labelShare(copy,phrase('Copy link','复制链接'),titleRow?'⛓︎':phrase('Copy link','复制链接'));
    labelShare(qr,phrase('QR code','二维码'),titleRow?'▦':phrase('QR','二维码'));
    const target=titleRow||popup;

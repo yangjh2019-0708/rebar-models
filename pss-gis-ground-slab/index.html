@@ -1649,7 +1649,7 @@ const RebarNavigator = (() => {
  function install(adapter, {glass=false}={}) {
   const {canvas,field,search,popup}=adapter;
   let anchor, previous, motion=0, active, clusters=[], cluster=-1, selectedKey='', busy=false;
-  let lastFit=null, managed=false;
+  let lastFit=null, managed=false, group=null, inks=new Map(), room=0, roomLine=0, roomFor='';
   const chosen = () => {
    const keys = [...adapter.selected()].filter(key=>adapter.bars(key).length);
    return tree ? tree.order(keys.map(tree.canonical)) : keys;
@@ -1690,10 +1690,11 @@ const RebarNavigator = (() => {
    if(busy)return;
    tree?.refresh();
    const keys=chosen(), signature=keys.join('\n');
+   if(group&&!focusOf(keys))group=null;
    colors.clear();
    keys.forEach((key,i)=>{
     const hue=(i*137.508)%360;
-    for(const mark of adapter.members(key))if(!colors.has(mark))colors.set(mark,palette[i]||'hsl('+hue+' 90% 73%)');
+    for(const mark of adapter.members(key))if(!colors.has(mark))colors.set(mark,(group&&inks.get(key))||palette[i]||'hsl('+hue+' 90% 73%)');
    });
    const changed=signature!==selectedKey;
    if(changed){
@@ -1734,9 +1735,27 @@ const RebarNavigator = (() => {
    if(keys.length) decorate(keys);
    if(changed)document.dispatchEvent(new Event('rebar-selectionchange'));
   }
-  function decorate(keys) {
+  /* pick-one 2027-01-02 */
+  const focusOf = keys=>group&&keys.length===1&&group.includes(keys[0])?keys[0]:'';
+  function pick(key) {
+   const now=chosen(), set=group||now;
+   if(set.length<2)return;
+   const whole=!key||(group&&now[0]===key);
+   if(!group)inks=new Map(set.map(mark=>[mark,color(adapter.members(mark)[0])]));
+   group=whole?null:set;
+   if(key)anchor=key;
+   select(whole?set:[key],{jump:false});
+  }
+  function drop(key) {
+   const now=chosen(), left=(group||now).filter(mark=>mark!==key);
+   if(group&&left.length>1&&now[0]!==key){group=left;sync();return;}
+   group=null;select(left,{jump:false});
+  }
+  function decorate(marks) {
+   const only=focusOf(marks), keys=only?group:marks;
    popup.querySelectorAll('.nav-selection,.nav-location,.nav-active-shape,.nav-selection-heading').forEach(el=>el.remove());
    if(keys.length>1){
+    if(only)for(const el of [...popup.children])if(el.classList.contains('selection-shape'))el.remove();
     const summary=document.createElement('div');summary.className='nav-selection';
     const totals={count:0,length:0,kg:0};
     const shape=document.createElement('div');shape.className='selection-shape nav-active-shape';
@@ -1752,12 +1771,14 @@ const RebarNavigator = (() => {
      totals.length+=length;totals.count+=bars.length;
      totals.kg+=items.reduce((sum,bar)=>sum+(bar.kg??bar.length*bar.dia**2/162200),0);
      const row=document.createElement('div');row.className='nav-mark';
-     const swatch=document.createElement('i');swatch.style.background=color(adapter.members(key)[0]);
+     const swatch=document.createElement('i');swatch.style.background=(only&&inks.get(key))||color(adapter.members(key)[0]);
+     if(only&&key!==only)row.style.opacity='.55';
      const lengths=items.map(bar=>bar.length), min=Math.min(...lengths), max=Math.max(...lengths);
      const label=key+' · Ø'+items[0].dia+' · '+bars.length+' · '+mm.format(min)+(max>min?'–'+mm.format(max):'')+' mm';
-     const name=button(label,()=>show(key),'nav-shape-mark');name.dataset.mark=key;
-     name.onpointerenter=()=>show(key);name.onfocus=()=>show(key);
-     const remove=button('×',()=>select(keys.filter(mark=>mark!==key),{jump:false}),'nav-remove');
+     const name=button(label,()=>pick(key),'nav-shape-mark');name.dataset.mark=key;
+     name.title=key===only?phrase('Click again to show the whole group','再点一次，恢复整组'):phrase('Click to single out this mark','点一下，只看这个编号');
+     if(!only&&keys.length<=12){name.onpointerenter=event=>{if(event.pointerType==='mouse')show(key);};name.onfocus=()=>{if(name.matches(':focus-visible'))show(key);};}
+     const remove=button('×',()=>drop(key),'nav-remove');
      remove.setAttribute('aria-label',phrase('Remove ','移除 ')+key);
      row.append(swatch,name,remove);summary.append(row);
     }
@@ -1774,6 +1795,11 @@ const RebarNavigator = (() => {
      const heading=document.createElement('div');
      heading.className='nav-selection-heading';
      heading.append(title);
+     if(only){
+      const whole=button(phrase('Show all','显示整组'),()=>pick(''),'nav-whole');
+      whole.style.cssText='flex:none;min-height:26px;padding:2px 6px;font-size:12px;line-height:1.2;pointer-events:auto';
+      heading.append(whole);
+     }
      main.prepend(heading);
      if(!main.querySelector('.selection-toggle')){
       const toggle=button(phrase('Dimensions','尺寸'),()=>{
@@ -1783,7 +1809,20 @@ const RebarNavigator = (() => {
       main.append(toggle);
      }
     }
-    popup.append(summary,shape);show(active||keys[0]);
+    popup.append(summary,shape);
+    /* keep the card still: reserve the tallest shape of the group, or the list slides away under the pointer */
+    const look=[document.documentElement.lang,popup.clientWidth,popup.className,...keys].join('\n');
+    shape.style.boxSizing='border-box';
+    if(look!==roomFor){
+     roomFor=look;room=0;
+     if(keys.length<=12)for(const key of keys){shape.replaceChildren();adapter.shape(shape,key);room=Math.max(room,shape.offsetHeight);}
+     shape.replaceChildren();
+     roomLine=keys.length<=12&&keys.some(key=>locations(adapter.bars(key)).length)?28:0;
+    }
+    /* phones hide the drawing: keep the gap for the position row under the weight line instead */
+    if(!room)summary.style.marginBottom=(only&&clusters.length?0:roomLine)+'px';
+    if(room)shape.style.minHeight=room+(only&&clusters.length?0:roomLine)+'px';
+    show(only||active||keys[0]);
    }
    if(clusters.length){
     const line=document.createElement('div');line.className='nav-location';
@@ -1799,7 +1838,7 @@ const RebarNavigator = (() => {
     const next=button('›',()=>change(1),'nav-location-step');
     prev.setAttribute('aria-label',phrase('Previous location','上一个位置'));
     next.setAttribute('aria-label',phrase('Next location','下一个位置'));
-    line.append(title,prev,next);popup.querySelector('.selection-main')?.after(line);
+    line.append(title,prev,next);(only?popup.querySelector('.nav-active-shape'):popup.querySelector('.selection-main'))?.after(line);
    }
   }
   function select(keys,{jump=true,close=true,scroll=true,showAll=false,animate=true}={}) {

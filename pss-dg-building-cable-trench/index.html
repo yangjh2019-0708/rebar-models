@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>升压站DG楼 全楼混凝土与电缆沟钢筋 · R06</title>
+<title>升压站DG楼 全楼混凝土与电缆沟钢筋 · R07</title>
 <style>
  .issue-list{list-style:none;padding:0;margin:0;font-size:12px}
  .issue-list li{margin-block:.6em;overflow-wrap:anywhere}
@@ -193,7 +193,7 @@ aside .layer { grid-template-columns: minmax(0,1fr) auto; }
 <link rel="stylesheet" href="mark-tree.css"><script src="mark-tree-order.js"></script><script src="mark-tree-parts.js"></script><script src="mark-tree.js"></script><link rel="stylesheet" href="building-viewer.css"><script defer src="building.js"></script><script defer src="building-viewer.js"></script></head>
 <body>
 <header data-viewer-chrome>
- <div class="chrome-heading"><h1>升压站DG楼 1000×1300电缆沟及电缆井 <span id="modelVersion">R06</span></h1><strong id="summary"><span class="res-en">Rebar 2.802 t · Concrete 19.163 m³ · Screed 2.132 m³</span><span class="res-zh">钢筋 2.802 t · 混凝土 19.163 m³ · 找坡层 2.132 m³</span></strong><p class="chrome-metadata"><span class="res-en">DET-0015 Rev.03 · — · mm · BBS-1207 Rev.4 · 07-Dec-2026</span><span class="res-zh">DET-0015 Rev.03 · — · mm · BBS-1207 Rev.4 · 07-Dec-2026</span></p>
+ <div class="chrome-heading"><h1>升压站DG楼 1000×1300电缆沟及电缆井 <span id="modelVersion">R07</span></h1><strong id="summary"><span class="res-en">Rebar 2.802 t · Concrete 19.163 m³ · Screed 2.132 m³</span><span class="res-zh">钢筋 2.802 t · 混凝土 19.163 m³ · 找坡层 2.132 m³</span></strong><p class="chrome-metadata"><span class="res-en">DET-0015 Rev.03 · — · mm · BBS-1207 Rev.4 · 07-Dec-2026</span><span class="res-zh">DET-0015 Rev.03 · — · mm · BBS-1207 Rev.4 · 07-Dec-2026</span></p>
   <nav class="model-resources" aria-label="PDF / Excel"><a class="resource-link" href="boundary.pdf" target="_blank" rel="noopener" data-document="0"><span class="res-en">Boundary drawing</span><span class="res-zh">边界尺寸图</span></a><a class="resource-link" href="bbs.pdf" target="_blank" rel="noopener" data-document="1"><span class="res-en">BBS PDF</span><span class="res-zh">料表 PDF</span></a><a class="resource-link" href="bbs.xlsx" download data-document="2"><span class="res-en">Download Excel BBS</span><span class="res-zh">下载 Excel 料表</span></a><a class="resource-link" href="struct.pdf" target="_blank" data-document="3"><span class="res-en">Structural drawing PDF</span><span class="res-zh">结构图 PDF</span></a></nav>
  </div>
  <div class="chrome-header-controls">
@@ -206,7 +206,7 @@ aside .layer { grid-template-columns: minmax(0,1fr) auto; }
     <div class="model-viewport">
 <canvas id="view" tabindex="0" aria-label="钢筋模型。方向键旋转，加减键缩放，Home 当前视图复位。"></canvas>
   <div id="selectionCount" class="selection-count" role="group" hidden></div>
-  <div class="status"><b id="sceneLabel"></b><strong id="reviewBadge"> · R06</strong><span class="view-instructions">　左键拖动框选 · 中键拖动平移 · Shift + 中键在三维中旋转 · 滚轮以指针为中心缩放</span></div>
+  <div class="status"><b id="sceneLabel"></b><strong id="reviewBadge"> · R07</strong><span class="view-instructions">　左键拖动框选 · 中键拖动平移 · Shift + 中键在三维中旋转 · 滚轮以指针为中心缩放</span></div>
   <div class="toolbar" data-viewer-toolbar>
 <div class="view-controls" id="viewControls">
    <button data-view="iso" aria-pressed="true">轴测</button><button data-view="top">俯视</button>
@@ -1646,7 +1646,7 @@ selector.onchange=()=>{const url=new URL(location.href);url.searchParams.set('va
   attrs.set(el,state);
   for(const child of el.childNodes)update(child);
  }
- for(const [a,b] of [["升压站DG楼 1000×1300电缆沟及电缆井", "DG Building 1000x1300 Cable Trench & Cable Pit"], ["升压站DG楼 全楼混凝土与电缆沟钢筋 · R06", "PSS DG Building Concrete & Cable Trench Rebar · R06"], ["暂无", "Not available"], ["沟段", "Segment"], ["钢筋模型。方向键旋转，加减键缩放，Home 当前视图复位。", "Concrete model. Use arrows to orbit, plus or minus to zoom, and Home to reset."], ["按钢筋编号筛选", "Filter bar marks"], ["钢筋编号", "Bar mark"], ["恢复隐藏钢筋", "Restore hidden bars"], ["选择钢筋编号，或点击模型中的单根钢筋。", "Choose a bar mark or click a bar in the scene."], ["点击钢筋选择同编号整组。左键从左往右全包围框选，从右往左交叉框选。Ctrl 加选，Shift 减选，Esc 或空白处右键取消。", "Click a bar to select its mark. Drag left to right to enclose, or right to left to cross. Ctrl adds, Shift removes, and Esc clears."], ["西南外角为原点（DWG 167760.9, 227997.6）。X 向东，Y 向北，Z 为标高（mm），0 = EL 0.00 = 绝对 +29.50 m。", "Origin at the outer southwest corner (DWG 167760.9, 227997.6). X east, Y north, Z elevation in mm. 0 = EL 0.00 = absolute +29.50 m."], ["按 BBS-1207 Rev.4 的中心线显示；箍筋以闭合矩形表示。", "Uses the BBS-1207 Rev.4 centerlines. Links are shown as closed rectangles."], ["模型范围", "Model scope"], ["按料表 1205 复核。勾选可突出保护层异常。", "Checked against BBS 1205. Toggle to highlight cover findings."], ["俯视 · 北向上", "Plan · north up"], ["轴测 · X 东 / Y 北 / Z 标高", "Isometric · X east / Y north / Z elevation"], ["横剖 Y = 750", "Cross section"], ["纵剖", "Long section"], ["例如：电缆沟纵剖", "E.g. longitudinal cable trench section"], ["钢筋组操作", "Bar mark actions"], ["隐藏该组钢筋", "Hide bar mark"], ["钢筋组颜色", "Bar mark color"], ["底板", "Base slab"], ["东侧墙", "East wall"], ["西侧墙", "West wall"], ["北端墙", "North end wall"], ["南端墙", "South end wall"], ["集水坑", "Collection pits"], ["预制盖板", "Precast covers"], ["找坡层", "Screed"]])exact.set(a,b);
+ for(const [a,b] of [["升压站DG楼 1000×1300电缆沟及电缆井", "DG Building 1000x1300 Cable Trench & Cable Pit"], ["升压站DG楼 全楼混凝土与电缆沟钢筋 · R07", "PSS DG Building Concrete & Cable Trench Rebar · R07"], ["暂无", "Not available"], ["沟段", "Segment"], ["钢筋模型。方向键旋转，加减键缩放，Home 当前视图复位。", "Concrete model. Use arrows to orbit, plus or minus to zoom, and Home to reset."], ["按钢筋编号筛选", "Filter bar marks"], ["钢筋编号", "Bar mark"], ["恢复隐藏钢筋", "Restore hidden bars"], ["选择钢筋编号，或点击模型中的单根钢筋。", "Choose a bar mark or click a bar in the scene."], ["点击钢筋选择同编号整组。左键从左往右全包围框选，从右往左交叉框选。Ctrl 加选，Shift 减选，Esc 或空白处右键取消。", "Click a bar to select its mark. Drag left to right to enclose, or right to left to cross. Ctrl adds, Shift removes, and Esc clears."], ["西南外角为原点（DWG 167760.9, 227997.6）。X 向东，Y 向北，Z 为标高（mm），0 = EL 0.00 = 绝对 +29.50 m。", "Origin at the outer southwest corner (DWG 167760.9, 227997.6). X east, Y north, Z elevation in mm. 0 = EL 0.00 = absolute +29.50 m."], ["按 BBS-1207 Rev.4 的中心线显示；箍筋以闭合矩形表示。", "Uses the BBS-1207 Rev.4 centerlines. Links are shown as closed rectangles."], ["模型范围", "Model scope"], ["按料表 1205 复核。勾选可突出保护层异常。", "Checked against BBS 1205. Toggle to highlight cover findings."], ["俯视 · 北向上", "Plan · north up"], ["轴测 · X 东 / Y 北 / Z 标高", "Isometric · X east / Y north / Z elevation"], ["横剖 Y = 750", "Cross section"], ["纵剖", "Long section"], ["例如：电缆沟纵剖", "E.g. longitudinal cable trench section"], ["钢筋组操作", "Bar mark actions"], ["隐藏该组钢筋", "Hide bar mark"], ["钢筋组颜色", "Bar mark color"], ["底板", "Base slab"], ["东侧墙", "East wall"], ["西侧墙", "West wall"], ["北端墙", "North end wall"], ["南端墙", "South end wall"], ["集水坑", "Collection pits"], ["预制盖板", "Precast covers"], ["找坡层", "Screed"]])exact.set(a,b);
  for(const [a,b] of [["底板与侧墙", "Base & side walls"], ["端墙", "End walls"], ["显示保护层异常", "Highlight cover findings"], ["模型范围", "Cover & clearance"], ["按料表 1205 复核。勾选可突出保护层异常。", "Checked against BBS 1205. Toggle to highlight cover findings."], ["钢筋模型。方向键旋转，加减键缩放，Home 当前视图复位。", "Rebar model. Use arrows to orbit, plus or minus to zoom, and Home to reset."]])exact.set(a,b);
  exact.set('整体模型','Whole model');exact.set('钢筋组操作','Bar mark actions');
  const select=document.getElementById('language');
@@ -1832,7 +1832,7 @@ const RebarNavigator = (() => {
  function install(adapter, {glass=false}={}) {
   const {canvas,field,search,popup}=adapter;
   let anchor, previous, motion=0, active, clusters=[], cluster=-1, selectedKey='', busy=false;
-  let lastFit=null, managed=false;
+  let lastFit=null, managed=false, group=null, inks=new Map(), room=0, roomLine=0, roomFor='';
   const chosen = () => {
    const keys = [...adapter.selected()].filter(key=>adapter.bars(key).length);
    return tree ? tree.order(keys.map(tree.canonical)) : keys;
@@ -1873,10 +1873,11 @@ const RebarNavigator = (() => {
    if(busy)return;
    tree?.refresh();
    const keys=chosen(), signature=keys.join('\n');
+   if(group&&!focusOf(keys))group=null;
    colors.clear();
    keys.forEach((key,i)=>{
     const hue=(i*137.508)%360;
-    for(const mark of adapter.members(key))if(!colors.has(mark))colors.set(mark,palette[i]||'hsl('+hue+' 90% 73%)');
+    for(const mark of adapter.members(key))if(!colors.has(mark))colors.set(mark,(group&&inks.get(key))||palette[i]||'hsl('+hue+' 90% 73%)');
    });
    const changed=signature!==selectedKey;
    if(changed){
@@ -1918,9 +1919,27 @@ const RebarNavigator = (() => {
    if(changed)document.dispatchEvent(new Event('rebar-selectionchange'));
   }
   const itemsConcrete=key=>adapter.bars(key).every(bar=>adapter.info(bar).concrete);
-  function decorate(keys) {
+  /* pick-one 2027-01-02 */
+  const focusOf = keys=>group&&keys.length===1&&group.includes(keys[0])?keys[0]:'';
+  function pick(key) {
+   const now=chosen(), set=group||now;
+   if(set.length<2)return;
+   const whole=!key||(group&&now[0]===key);
+   if(!group)inks=new Map(set.map(mark=>[mark,color(adapter.members(mark)[0])]));
+   group=whole?null:set;
+   if(key)anchor=key;
+   select(whole?set:[key],{jump:false});
+  }
+  function drop(key) {
+   const now=chosen(), left=(group||now).filter(mark=>mark!==key);
+   if(group&&left.length>1&&now[0]!==key){group=left;sync();return;}
+   group=null;select(left,{jump:false});
+  }
+  function decorate(marks) {
+   const only=focusOf(marks), keys=only?group:marks;
    popup.querySelectorAll('.nav-selection,.nav-location,.nav-active-shape,.nav-selection-heading').forEach(el=>el.remove());
    if(keys.length>1){
+    if(only)for(const el of [...popup.children])if(el.classList.contains('selection-shape'))el.remove();
     const summary=document.createElement('div');summary.className='nav-selection';
     const totals={count:0,length:0,kg:0};
     const shape=document.createElement('div');shape.className='selection-shape nav-active-shape';
@@ -1936,12 +1955,14 @@ const RebarNavigator = (() => {
      totals.length+=length;totals.count+=bars.length;
      totals.kg+=items.reduce((sum,bar)=>sum+(bar.kg??bar.length*bar.dia**2/162200),0);
      const row=document.createElement('div');row.className='nav-mark';
-     const swatch=document.createElement('i');swatch.style.background=color(adapter.members(key)[0]);
+     const swatch=document.createElement('i');swatch.style.background=(only&&inks.get(key))||color(adapter.members(key)[0]);
+     if(only&&key!==only)row.style.opacity='.55';
      const lengths=items.map(bar=>bar.length), min=Math.min(...lengths), max=Math.max(...lengths);
      const label=items[0].concrete?concreteLabels(items[0].concrete)[0]:key+' · Ø'+items[0].dia+' · '+bars.length+' · '+mm.format(min)+(max>min?'–'+mm.format(max):'')+' mm';
-     const name=button(label,()=>show(key),'nav-shape-mark');name.dataset.mark=key;
-     name.onpointerenter=()=>show(key);name.onfocus=()=>show(key);
-     const remove=button('×',()=>select(keys.filter(mark=>mark!==key),{jump:false}),'nav-remove');
+     const name=button(label,()=>pick(key),'nav-shape-mark');name.dataset.mark=key;
+     name.title=key===only?phrase('Click again to show the whole group','再点一次，恢复整组'):phrase('Click to single out this mark','点一下，只看这个编号');
+     if(!only&&keys.length<=12){name.onpointerenter=event=>{if(event.pointerType==='mouse')show(key);};name.onfocus=()=>{if(name.matches(':focus-visible'))show(key);};}
+     const remove=button('×',()=>drop(key),'nav-remove');
      remove.setAttribute('aria-label',phrase('Remove ','移除 ')+key);
      row.append(swatch,name,remove);summary.append(row);
     }
@@ -1958,6 +1979,11 @@ const RebarNavigator = (() => {
      const heading=document.createElement('div');
      heading.className='nav-selection-heading';
      heading.append(title);
+     if(only){
+      const whole=button(phrase('Show all','显示整组'),()=>pick(''),'nav-whole');
+      whole.style.cssText='flex:none;min-height:26px;padding:2px 6px;font-size:12px;line-height:1.2;pointer-events:auto';
+      heading.append(whole);
+     }
      main.prepend(heading);
      if(!main.querySelector('.selection-toggle')){
       const toggle=button(phrase('Dimensions','尺寸'),()=>{
@@ -1967,7 +1993,20 @@ const RebarNavigator = (() => {
       main.append(toggle);
      }
     }
-    popup.append(summary,shape);show(active||keys[0]);
+    popup.append(summary,shape);
+    /* keep the card still: reserve the tallest shape of the group, or the list slides away under the pointer */
+    const look=[document.documentElement.lang,popup.clientWidth,popup.className,...keys].join('\n');
+    shape.style.boxSizing='border-box';
+    if(look!==roomFor){
+     roomFor=look;room=0;
+     if(keys.length<=12)for(const key of keys){shape.replaceChildren();adapter.shape(shape,key);room=Math.max(room,shape.offsetHeight);}
+     shape.replaceChildren();
+     roomLine=keys.length<=12&&keys.some(key=>locations(adapter.bars(key)).length)?28:0;
+    }
+    /* phones hide the drawing: keep the gap for the position row under the weight line instead */
+    if(!room)summary.style.marginBottom=(only&&clusters.length?0:roomLine)+'px';
+    if(room)shape.style.minHeight=room+(only&&clusters.length?0:roomLine)+'px';
+    show(only||active||keys[0]);
    }
    if(clusters.length){
     const line=document.createElement('div');line.className='nav-location';
@@ -1983,7 +2022,7 @@ const RebarNavigator = (() => {
     const next=button('›',()=>change(1),'nav-location-step');
     prev.setAttribute('aria-label',phrase('Previous location','上一个位置'));
     next.setAttribute('aria-label',phrase('Next location','下一个位置'));
-    line.append(title,prev,next);popup.querySelector('.selection-main')?.after(line);
+    line.append(title,prev,next);(only?popup.querySelector('.nav-active-shape'):popup.querySelector('.selection-main'))?.after(line);
    }
   }
   function select(keys,{jump=true,close=true,scroll=true,showAll=false,animate=true}={}) {
